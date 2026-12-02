@@ -1,4 +1,4 @@
-# Neo-PostOffice: builds on every push and pull request.
+# Hawthorn: builds on every push and pull request.
 #   debian   Debian 13: a normal build with IMAP, one without libetpan, and a
 #            memory-checking build (ASan + UBSan); each starts the program
 #            under Xvfb, and the first also checks the install.
@@ -59,7 +59,7 @@ jobs:
       - name: Build
         run: cmake --build build -j"$(nproc)"
       - name: Version
-        run: ./build/postoffice --version
+        run: ./build/hawthorn --version
       - name: Start under Xvfb
         # With an empty home the first-start wizard opens and waits, so the
         # program is still running when timeout stops it (exit 124). Any
@@ -67,7 +67,7 @@ jobs:
         run: |
           export HOME="$(mktemp -d)"
           set +e
-          timeout 15 xvfb-run -a ./build/postoffice
+          timeout 15 xvfb-run -a ./build/hawthorn
           rc=$?
           set -e
           echo "exit code $rc"
@@ -77,13 +77,30 @@ jobs:
         run: |
           DESTDIR="$PWD/stage" cmake --install build
           find stage -type f | sort
-          desktop-file-validate stage/usr/local/share/applications/neo-postoffice.desktop
-          mandoc -T lint -W warning stage/usr/local/share/man/man1/postoffice.1
+          desktop-file-validate stage/usr/local/share/applications/hawthorn.desktop
+          mandoc -T lint -W warning stage/usr/local/share/man/man1/hawthorn.1
+          test "$(readlink stage/usr/local/bin/postoffice)" = hawthorn
+          test "$(readlink stage/usr/local/share/man/man1/postoffice.1)" = hawthorn.1
+      - name: Settings from before the rename move to ~/.hawthorn
+        if: matrix.install
+        run: |
+          home=$(mktemp -d)
+          mkdir "$home/.postoffice"
+          printf 'prefix "%s/.postoffice/Inbox.box"\n' "$home" > "$home/.postoffice/resource.rc"
+          chmod 600 "$home/.postoffice/resource.rc"
+          set +e
+          HOME="$home" timeout 15 xvfb-run -a ./build/hawthorn
+          set -e
+          test -d "$home/.hawthorn" && test ! -L "$home/.hawthorn"
+          test "$(readlink "$home/.postoffice")" = .hawthorn
+          grep -F "$home/.hawthorn/Inbox.box" "$home/.hawthorn/resource.rc"
+          ! grep -F "$home/.postoffice/" "$home/.hawthorn/resource.rc"
+          test "$(stat -c %a "$home/.hawthorn/resource.rc")" = 600
       - name: Uninstall, and check nothing is left
         if: matrix.install
         run: |
           DESTDIR="$PWD/stage" cmake --build build --target uninstall
-          left=$(find stage -type f)
+          left=$(find stage -type f -o -type l)
           if [ -n "$left" ]; then echo "Left behind:"; echo "$left"; exit 1; fi
 
   freebsd:
@@ -111,7 +128,7 @@ jobs:
             cmake --install /tmp/fltk/build
             cmake -S . -B build -DWITH_LIBETPAN=ON -DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config
             cmake --build build -j"$(sysctl -n hw.ncpu)"
-            ./build/postoffice --version
+            ./build/hawthorn --version
             DESTDIR="$PWD/stage" cmake --install build
             DESTDIR="$PWD/stage" cmake --build build --target uninstall
             test -z "$(find stage -type f)"
@@ -142,7 +159,7 @@ jobs:
             export PATH=/usr/pkg/bin:/usr/pkg/sbin:$PATH
             cmake -S . -B build -DWITH_LIBETPAN=ON "-DCMAKE_PREFIX_PATH=/usr/pkg;/usr/X11R7"
             cmake --build build -j"$(sysctl -n hw.ncpu)"
-            ./build/postoffice --version
+            ./build/hawthorn --version
             DESTDIR="$PWD/stage" cmake --install build
             DESTDIR="$PWD/stage" cmake --build build --target uninstall
             test -z "$(find stage -type f)"

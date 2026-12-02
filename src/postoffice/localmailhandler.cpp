@@ -1,5 +1,5 @@
 //===============================================================================
-// LocalMailHandler (Neo-PostOffice)
+// LocalMailHandler (Hawthorn)
 // ---------------------------------
 // What Maildir and MH mailboxes share: mailboxes kept as files on this
 // computer, one file per message, with real folders.

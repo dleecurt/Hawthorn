@@ -1,7 +1,7 @@
 #ifndef _SMTPCLIENT_H
 #define _SMTPCLIENT_H 1
 
-// Neo-PostOffice's SMTP client (RFC 5321) for sending mail straight to a
+// Hawthorn's SMTP client (RFC 5321) for sending mail straight to a
 // mail server: TLS (port 465) or STARTTLS (port 587) with the certificate
 // checks of NetStream (system CAs, the certificate store, host name), or
 // no encryption for a server on the user's own network (port 25).

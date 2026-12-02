@@ -140,7 +140,7 @@ class MBoxStorage : public MailStorage
 		void			 LockRW (void);
 		void			 Unlock (void);
 
-		// Neo-PostOffice: removing a message from the mbox file itself.
+		// Hawthorn: removing a message from the mbox file itself.
 		bool			 Expunge (const char *msgid, std::string &error, bool wait = true);
 		void			 RetryPendingDeletes (void);
 		bool			 FindRecord (const char *msgid, long &start, long &size);
@@ -164,7 +164,7 @@ class MBoxStorage : public MailStorage
 
 namespace podb { class Connection; }
 
-// Neo-PostOffice: keeps a mailbox's messages and index in PostgreSQL.
+// Hawthorn: keeps a mailbox's messages and index in PostgreSQL.
 class PGStorage : public MailStorage
 {
 	public:

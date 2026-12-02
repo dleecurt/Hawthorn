@@ -1,5 +1,5 @@
 //===============================================================================
-// MailHandler (Neo-PostOffice)
+// MailHandler (Hawthorn)
 // ----------------------------
 // The defaults of the mailbox protocol interface (see mailhandler.h), and
 // the handler for mailboxes whose protocol is not available.
@@ -56,11 +56,11 @@ void UnavailableHandler::CheckGroup (const char * /*group*/)
 	Told = true;
 	std::string note;
 	if (What == "IMAP4")
-		note = std::string (Parent->Name) + " is an " + What + " mailbox, but this Neo-PostOffice"
+		note = std::string (Parent->Name) + " is an " + What + " mailbox, but this Hawthorn"
 			   " was built without " + What + " support (libetpan was not found when it was built;"
 			   " install libetpan-dev and build again). The mailbox's settings are kept.";
 	else
 		note = std::string (Parent->Name) + " is a mailbox of a kind (\"" + What + "\") that this"
-			   " Neo-PostOffice does not support. Change its protocol in Config, or delete it there.";
+			   " Hawthorn does not support. Change its protocol in Config, or delete it there.";
 	Parent->ToUI->PostMessage (CLASS_ERROR, SUB_ERROR_CRITICAL, Parent->Name, note.c_str());
 }

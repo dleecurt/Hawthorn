@@ -283,7 +283,7 @@ void MailView::Associate (MailMessage *M)
 	Lock->UnlockRW();
 }
 
-// Empties the view; the messages stay in the mailbox (Neo-PostOffice:
+// Empties the view; the messages stay in the mailbox (Hawthorn:
 // Refilter runs them through the folders' filters again).
 void MailView::UnassociateAll (void)
 {

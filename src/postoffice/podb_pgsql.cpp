@@ -1,5 +1,5 @@
 //===============================================================================
-// Neo-PostOffice database layer: PostgreSQL driver (libpq)
+// Hawthorn database layer: PostgreSQL driver (libpq)
 //===============================================================================
 
 #include "podb.h"

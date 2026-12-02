@@ -1,4 +1,4 @@
-// Searching messages (Neo-PostOffice).
+// Searching messages (Hawthorn).
 #ifndef _SEARCH_H
 #define _SEARCH_H 1
 

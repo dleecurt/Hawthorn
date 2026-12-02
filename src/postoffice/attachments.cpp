@@ -1,5 +1,5 @@
 //===============================================================================
-// Received attachments (Neo-PostOffice)
+// Received attachments (Hawthorn)
 // -------------------------------------
 // Saving and opening the attachments of the message in the view. An
 // attachment line in the message view (Fl_View::add_attachment) pops up
@@ -12,7 +12,7 @@
 //   characters. An existing file is replaced only after asking.
 // - Open: always asks first, with a clear warning (a stronger one for
 //   programs, scripts and other files that can run code). The file is
-//   written to a private folder (~/.postoffice/tmp, 0700, file 0600, so
+//   written to a private folder (~/.hawthorn/tmp, 0700, file 0600, so
 //   never executable) and opened with the command in the preference
 //   postoffice/gui/action/attachment ("$" for the file; default
 //   "xdg-open $"), the file name passed as a separate argument as for
@@ -224,7 +224,7 @@ static bool write_file (const std::string &path, const std::string &bytes, std::
 
 static std::string open_root (void)
 {
-	return home() + "/.postoffice/tmp";
+	return home() + "/.hawthorn/tmp";
 }
 
 // Removes the opened attachments (each in its own open-XXXXXX folder).
@@ -354,7 +354,7 @@ static void open_attachment (MailMessage *M, int index)
 	if (!ok) return;
 
 	std::string root = open_root ();
-	mkdir ((home() + "/.postoffice").c_str(), 0700);
+	mkdir ((home() + "/.hawthorn").c_str(), 0700);
 	mkdir (root.c_str(), 0700);
 	chmod (root.c_str(), 0700);
 	std::string tmpl = root + "/open-XXXXXX";

@@ -1,5 +1,5 @@
 // Line wrapping and format=flowed (RFC 3676) for the text you write
-// (Neo-PostOffice).
+// (Hawthorn).
 #ifndef _FLOWED_H
 #define _FLOWED_H 1
 

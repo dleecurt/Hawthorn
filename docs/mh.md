@@ -2,10 +2,10 @@
 
 An MH mailbox reads the mail folders of [nmh](https://www.nongnu.org/nmh/)
 (and the older MH and its relatives, such as mmh) on this computer. nmh
-and Neo-PostOffice can be used on the same folders at the same time: what
+and Hawthorn can be used on the same folders at the same time: what
 one reads, flags, moves or deletes the other sees at its next look.
 
-    mail server --> inc / getmail / procmail --> ~/Mail/inbox --> Neo-PostOffice
+    mail server --> inc / getmail / procmail --> ~/Mail/inbox --> Hawthorn
                                                       ^
                                      nmh (scan, show, refile, rmm)
 
@@ -30,7 +30,7 @@ The profile is read again at every check, so a change to it takes
 effect without restarting.
 
 If nmh is not set up yet, `install-mh` creates the profile and
-`~/Mail`; Neo-PostOffice itself only needs the directory to exist.
+`~/Mail`; Hawthorn itself only needs the directory to exist.
 
 ## How it behaves
 
@@ -72,11 +72,11 @@ If nmh is not set up yet, `install-mh` creates the profile and
 
 ## Notes
 
-- Neo-PostOffice reads the folders; it does not deliver mail. Keep using
+- Hawthorn reads the folders; it does not deliver mail. Keep using
   `inc`, or let getmail, fetchmail or procmail deliver into the inbox
   (procmail writes an MH folder when the folder name in a rule ends in
   `/.`, as in `Mail/inbox/.`). The mailbox's *Fetch command* in Config →
   Mailboxes (for example `inc` or `getmail`) is run before every check.
-- The ",NUMBER" backups are not removed by Neo-PostOffice. nmh does not
+- The ",NUMBER" backups are not removed by Hawthorn. nmh does not
   remove them either; a cron job such as
   `find ~/Mail -name ',[0-9]*' -mtime +30 -delete` does.

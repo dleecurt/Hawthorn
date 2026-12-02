@@ -24,9 +24,9 @@
 #define CLASS_SETFLAG		0x1009 // [2] arg1 = intmsgid     arg2 = "+F" / "-F" (Maildir flag letter)
 #define CLASS_TRANSFER		0x100A // [5] msgid, target mailbox, target folder, "move"/"copy", "1" if last
 #define CLASS_FOLDEROP		0x100B // [3] "create"/"rename"/"delete", name, new name
-#define CLASS_REDIRECT		0x100C // [3] msgid, Resent-From, Resent-To (Neo-PostOffice)
-#define CLASS_REFILTER		0x100D // [0] sort the messages into the folders again (Neo-PostOffice)
-#define CLASS_SEARCH		0x100E // [3] field (0-4), text, folder ("" = all): search (Neo-PostOffice)
+#define CLASS_REDIRECT		0x100C // [3] msgid, Resent-From, Resent-To (Hawthorn)
+#define CLASS_REFILTER		0x100D // [0] sort the messages into the folders again (Hawthorn)
+#define CLASS_SEARCH		0x100E // [3] field (0-4), text, folder ("" = all): search (Hawthorn)
 #define CLASS_URGENT		0x8000
 #define CLASS_DIE			0x8008 // [0]
 #define CLASS_STOP			0x8001 // [0]

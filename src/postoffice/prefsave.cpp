@@ -1,10 +1,10 @@
 //===============================================================================
-// Neo-PostOffice: saving the settings
+// Hawthorn: saving the settings
 // ------------------------------------
 // The settings used to be written only by File -> Quit, so a crash lost every
 // change made since the program started. Now, every two seconds, the settings
 // are written out in memory and compared with what was last saved; when they
-// differ, ~/.postoffice/resource.rc is replaced. That catches every change
+// differ, ~/.hawthorn/resource.rc is replaced. That catches every change
 // (Config, the address book, folders added by a check, the window layout)
 // without each place having to ask for a save.
 //
@@ -42,7 +42,7 @@ namespace
 	std::string path (const char *suffix = "")
 	{
 		const char *home = getenv ("HOME");
-		return std::string (home ? home : ".") + "/.postoffice/resource.rc" + suffix;
+		return std::string (home ? home : ".") + "/.hawthorn/resource.rc" + suffix;
 	}
 
 	// The settings as they would be written to the file.
@@ -139,7 +139,7 @@ bool prefs_save_now (void)
 	std::string err;
 	if (!write_file (now, err))
 	{
-		fprintf (stderr, "postoffice: cannot save the settings to %s: %s\n", path ().c_str (), err.c_str ());
+		fprintf (stderr, "hawthorn: cannot save the settings to %s: %s\n", path ().c_str (), err.c_str ());
 		return false;
 	}
 	saved = now;

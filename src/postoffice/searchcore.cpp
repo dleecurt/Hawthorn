@@ -1,4 +1,4 @@
-// Searching messages (Neo-PostOffice): matching a message against a search
+// Searching messages (Hawthorn): matching a message against a search
 // text, without regard to case. Used by MailBox::Search for mailboxes the
 // server cannot search (all but IMAP).
 

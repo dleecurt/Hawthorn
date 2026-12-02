@@ -594,7 +594,7 @@ void Fl_Toggle_Tree::edit_callback(Fl_Callback1*c, long p) {
 }
 
 //-------------------------------------------------------------------------------
-// Neo-PostOffice: keyboard navigation
+// Hawthorn: keyboard navigation
 //-------------------------------------------------------------------------------
 
 // The distance of a visible node from the top of the tree, or -1.

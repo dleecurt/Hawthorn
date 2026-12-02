@@ -1,5 +1,5 @@
 //===============================================================================
-// NetStream (Neo-PostOffice): see netstream.h.
+// NetStream (Hawthorn): see netstream.h.
 // GNU LGPL like PostOffice itself.
 //===============================================================================
 
@@ -162,7 +162,7 @@ bool NetStream::StartTLS (const std::string &cafile)
 	SSL_CTX_set_mode (ctx, SSL_MODE_ENABLE_PARTIAL_WRITE | SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER);
 	if (SSL_CTX_set_default_verify_paths (ctx) != 1)
 		return Fail ("cannot load the system's certificate authorities: " + ssl_errors ());
-	// Neo-PostOffice's own store (Config -> Certificates).
+	// Hawthorn's own store (Config -> Certificates).
 	certstore::AddTo (SSL_CTX_get_cert_store (ctx));
 	if (!cafile.empty() && SSL_CTX_load_verify_locations (ctx, cafile.c_str(), NULL) != 1)
 		return Fail ("cannot load the CA file " + cafile + ": " + ssl_errors ());

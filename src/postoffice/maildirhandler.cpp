@@ -1,5 +1,5 @@
 //===============================================================================
-// MaildirHandler (Neo-PostOffice); the shared part is in localmailhandler.cpp
+// MaildirHandler (Hawthorn); the shared part is in localmailhandler.cpp
 // -------------------------------
 // A mailbox that reads a Maildir (https://cr.yp.to/proto/maildir.html),
 // for example ~/Maildir filled by getmail or a local mail server, with

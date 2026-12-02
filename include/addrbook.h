@@ -1,7 +1,7 @@
 #ifndef _ADDRBOOK_H
 #define _ADDRBOOK_H 1
 //===============================================================================
-// Neo-PostOffice: the address book
+// Hawthorn: the address book
 // ---------------------------------
 // Entries are kept in the settings under postoffice/contacts, one
 // collection per entry (001, 002, ...) holding nickname, name and email,

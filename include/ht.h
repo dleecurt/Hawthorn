@@ -73,7 +73,7 @@ class HTHeader : public HTElement
 		void			 Layout (int);
 		void			 Draw (int, int, int, int, int, int, bool, bool *);
 		void			 Selection (WordList *, bool *);
-		// Neo-PostOffice: the value's text colour (attachment lines).
+		// Hawthorn: the value's text colour (attachment lines).
 		void			 SetValueColor (int c);
 
 	private:
@@ -81,7 +81,7 @@ class HTHeader : public HTElement
 		HTElement		*Name;
 };
 
-// Neo-PostOffice: called with the part number when an attachment line
+// Hawthorn: called with the part number when an attachment line
 // (Fl_View::add_attachment) is clicked.
 extern void (*ht_attachment_hook) (int part);
 
@@ -139,14 +139,14 @@ class Fl_View : public Fl_Group
 	void			 add_bitmap (unsigned char *, int, int);
 	void			 add_header (const char *, const char *);
 	// A header line for attachment number part: clicking it calls
-	// ht_attachment_hook (Neo-PostOffice).
+	// ht_attachment_hook (Hawthorn).
 	void			 add_attachment (const char *, const char *, int part);
 	HTGroup			*Pane;
 	
 	HTElement		*BSel, *ESel;
 
 	// The text last selected with the mouse (empty when nothing is
-	// selected), and copying it to the clipboard (Neo-PostOffice).
+	// selected), and copying it to the clipboard (Hawthorn).
 	const std::string &selected_text () const { return SelText; }
 	void			 copy_selection () const;
 

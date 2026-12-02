@@ -1,4 +1,4 @@
-// Redirect (Neo-PostOffice): the shown message is sent on unchanged to
+// Redirect (Hawthorn): the shown message is sent on unchanged to
 // new recipients, with Resent-From, Resent-To, Resent-Date and
 // Resent-Message-ID added on top (RFC 5322 3.6.6). The original's text is
 // fetched by its mailbox's thread (MailBox::RedirectMessage), then queued

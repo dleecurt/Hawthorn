@@ -1,6 +1,6 @@
 # The built-in SMTP client
 
-Neo-PostOffice can send mail itself, straight to your provider's or your
+Hawthorn can send mail itself, straight to your provider's or your
 own mail server, instead of handing it to sendmail or msmtp. This page
 covers how a message is sent, how the client was tested, setting up a
 server for it, and what its error messages mean. Choosing the client and

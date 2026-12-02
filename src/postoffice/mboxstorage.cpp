@@ -43,7 +43,7 @@ MBoxStorage::MBoxStorage (const char *filename)
 	DB = fopen (Filename, "r+");
 	if (!DB && (errno == EACCES || errno == EROFS || errno == EPERM))
 	{
-		// Neo-PostOffice: a read-only mbox can still be read; deleting
+		// Hawthorn: a read-only mbox can still be read; deleting
 		// then only hides messages.
 		DB = fopen (Filename, "r");
 		if (DB) ReadOnly = true;
@@ -106,7 +106,7 @@ void MBoxStorage::Synchronize (void)
 	
 	if ((tsz-stp) < 16)
 	{
-		Unlock();	// Neo-PostOffice: the lock was kept on this path
+		Unlock();	// Hawthorn: the lock was kept on this path
 		return;
 	}
 	
@@ -203,7 +203,7 @@ void MBoxStorage::CheckSync (void)
 	Lock->LockOnce();
 	(void) buffer;
 
-	// Neo-PostOffice: the last known record must still be there with its
+	// Hawthorn: the last known record must still be there with its
 	// Message-ID (0.7.3 only checked for a "From " line, so a file rewritten
 	// by another mail program kept wrong offsets). Then only new records
 	// need reading; otherwise the whole file is indexed again.
@@ -345,7 +345,7 @@ bool MBoxStorage::Retrieve (MailMessage *M)
 }
 
 //===============================================================================
-// Neo-PostOffice: deleting messages from the mbox file
+// Hawthorn: deleting messages from the mbox file
 // ------------------------------------------------------
 // PostOffice 0.7.3 only hid deleted messages ("delete not implemented").
 // Now the message's record ("From " line up to the next "From " line) is
@@ -355,7 +355,7 @@ bool MBoxStorage::Retrieve (MailMessage *M)
 //  - the record is found at its indexed offset and checked by Message-ID;
 //    if the file has changed meanwhile, it is searched for again;
 //  - everything after the record is first copied to a safety file in
-//    ~/.postoffice, then written back over the record, and the file is
+//    ~/.hawthorn, then written back over the record, and the file is
 //    truncated; the safety file is removed when all went well;
 //  - the offsets of the following messages in the index are shifted.
 // A read-only mbox, or one where any of this fails, falls back to hiding
@@ -475,7 +475,7 @@ bool MBoxStorage::Expunge (const char *msgid, std::string &error, bool wait)
 	// A safety file left by an interrupted rewrite may hold the only good
 	// copy of the end of the mbox: do nothing until it has been dealt with.
 	char sname[512];
-	snprintf (sname, sizeof (sname), "%s/.postoffice/.mbox_rewrite_%08x.tmp", getenv ("HOME"), checksum (Filename));
+	snprintf (sname, sizeof (sname), "%s/.hawthorn/.mbox_rewrite_%08x.tmp", getenv ("HOME"), checksum (Filename));
 	if (access (sname, F_OK) == 0)
 	{
 		error = std::string ("an earlier delete from this file was interrupted.\nThe end of the file as it was "
@@ -641,7 +641,7 @@ void MBoxStorage::LoadIndex (void)
 	FILE *IF;
 	WordList W;
 	
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.postoffice/.mbox_%08x", getenv ("HOME"), checksum (Filename));
+	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.mbox_%08x", getenv ("HOME"), checksum (Filename));
 	IF = fopen (indexfilename, "r");
 	if (IF)
 	{
@@ -666,7 +666,7 @@ void MBoxStorage::LoadIndex (void)
 		fclose (IF);
 	}
 	
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.postoffice/.delete_list_%08x", getenv ("HOME"), checksum (Filename));
+	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.delete_list_%08x", getenv ("HOME"), checksum (Filename));
 
 	IF = fopen (indexfilename, "r");
 	if (IF)
@@ -688,7 +688,7 @@ void MBoxStorage::StoreIndex (bool /*x*/)
 	char oldindexfilename[256];
 	FILE *IF;
 	
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.postoffice/.mbox_%08x", getenv ("HOME"), checksum (Filename));
+	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.mbox_%08x", getenv ("HOME"), checksum (Filename));
 	strcpy (oldindexfilename, indexfilename);
 	strcat (indexfilename, ".tmp");
 	
@@ -707,7 +707,7 @@ void MBoxStorage::StoreIndex (bool /*x*/)
 		rename (indexfilename, oldindexfilename);
 	}
 
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.postoffice/.delete_list_%08x", getenv ("HOME"), checksum (Filename));
+	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.delete_list_%08x", getenv ("HOME"), checksum (Filename));
 	strcpy (oldindexfilename, indexfilename);
 	strcat (indexfilename, ".tmp");
 	

@@ -1,7 +1,7 @@
 #ifndef _PRIVATEFILE_H
 #define _PRIVATEFILE_H 1
 //===============================================================================
-// Neo-PostOffice: fopen for files with mail in them (index, mbox state,
+// Hawthorn: fopen for files with mail in them (index, mbox state,
 // rewrites). Created readable by the user only (0600), and an existing file
 // is made so too, whatever the umask: they hold subjects, senders and text.
 //===============================================================================

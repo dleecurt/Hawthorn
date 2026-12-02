@@ -108,17 +108,17 @@ struct Composer_Window
 		char				 msgid[256];
 		char				*references;
 
-		// Neo-PostOffice: the message replied to or forwarded, so its
+		// Hawthorn: the message replied to or forwarded, so its
 		// mailbox can flag it (Maildir R / P) when this one is sent.
 		char				 origbox[64];
 		char				 origid[256];
 		char				 origflag;
 
-		// Neo-PostOffice: the OutBox draft this window edits; it is removed
+		// Hawthorn: the OutBox draft this window edits; it is removed
 		// once the corrected message is queued.
 		char				 draftid[256];
 
-		// Neo-PostOffice: the files attached (their contents, read when
+		// Hawthorn: the files attached (their contents, read when
 		// attached), and the row under Subject that lists them.
 		struct Attachment { std::string Name, Type, Data; };
 		std::vector<Attachment> atts;
@@ -127,7 +127,7 @@ struct Composer_Window
 		Fl_Button			*bt_att_remove;
 };
 
-// The composer windows that are open (Neo-PostOffice): the Message menu's
+// The composer windows that are open (Hawthorn): the Message menu's
 // items are shared by all of them, so their callbacks find the composer
 // from the window the menu belongs to.
 static std::vector<Composer_Window *> open_composers;
@@ -152,7 +152,7 @@ static void set_original (Composer_Window *W, char flag)
 	if (mid && *mid) snprintf (W->msgid, sizeof (W->msgid), "%s", mid);
 }
 
-// Attachments (Neo-PostOffice; defined below).
+// Attachments (Hawthorn; defined below).
 static void composer_layout (Composer_Window *W, bool full);
 static void cb_compose_attach (Fl_Widget *, void *);
 static void cb_compose_att_remove (Fl_Widget *, void *);
@@ -206,7 +206,7 @@ Composer_Window *create_composer_window (void)
 	// Settings), as they are sent.
 	W->in_message->WrapColumns (flowed::WrapWidth (&PREFERENCES));
 
-	// The attachments row (Neo-PostOffice): under Subject, shown by
+	// The attachments row (Hawthorn): under Subject, shown by
 	// composer_layout only when something is attached.
 	{
 		int ax = W->in_subject->x (), aw = W->in_subject->w (), ay = W->in_subject->y () + 25;
@@ -249,7 +249,7 @@ Composer_Window *create_composer_window (void)
 	return W;
 }
 
-// Edit menu and Cut/Copy/Paste buttons (Neo-PostOffice): they work on the
+// Edit menu and Cut/Copy/Paste buttons (Hawthorn): they work on the
 // header field you are typing in, otherwise on the message text.
 static Composer_Window *composer_of (Fl_Widget *w)
 {
@@ -346,12 +346,12 @@ void cb_bugreport (Fl_Button */*b*/, void */*v*/)
 		}
 		return out;
 	};
-	std::string url = "https://github.com/dleecurt/Neo-Postoffice/issues/new?title=" +
+	std::string url = "https://github.com/dleecurt/Hawthorn/issues/new?title=" +
 					  encode ("Bug: ") + "&body=" + encode (body);
 	open_url (url.c_str ());
 	fl_message ("Your web browser opens a new bug report on GitHub, with the version\n"
 				"details filled in. A GitHub account is needed to send it.\n\n"
-				"If no browser opens: https://github.com/dleecurt/Neo-Postoffice/issues");
+				"If no browser opens: https://github.com/dleecurt/Hawthorn/issues");
 }
 
 // The addresses (lower case) of all identities, and the identity that
@@ -602,7 +602,7 @@ static void forget_composer (Composer_Window *W)
 }
 
 //-------------------------------------------------------------------------------
-// Attachments in the composer (Neo-PostOffice)
+// Attachments in the composer (Hawthorn)
 //-------------------------------------------------------------------------------
 
 const char *file_request (const char *title, const char *dir, const char *name, bool folder);
@@ -1045,7 +1045,7 @@ void cb_sendmessage (Fl_Window */*win*/, Composer_Window *W)
 	M->Flags = MMFL_ORIGINAL | MMFL_HAVEBODY | MMFL_INRAM;
 	
 	// Header values with non-ASCII text are written as RFC 2047 encoded
-	// words; the addresses themselves are left alone (Neo-PostOffice).
+	// words; the addresses themselves are left alone (Hawthorn).
 	{
 		std::string from = mailheaders::EncodeWords (one_line (pers_from)) + " <" + one_line (pers_email) + ">";
 		HdrNames->Add ((char *) "From");
@@ -1089,7 +1089,7 @@ void cb_sendmessage (Fl_Window */*win*/, Composer_Window *W)
 	}
 
 	HdrNames->Add ("X-Mailer");
-	HdrValues->Add ( __VERSIONSTRING " (by " __BUILDINFO ")" );
+	HdrValues->Add ( __RELEASESTRING " (" __BUILDINFO ")" );
 
 	// The text is UTF-8; it says so, and whether it has 8-bit bytes
 	// (without these headers, other programs had to guess the charset).
@@ -1210,7 +1210,7 @@ void cb_compose_menu_expand (Fl_Button */*b*/, void *v)
 	PREFERENCES.Set_char_tree ("postoffice/state/composer/toolbar","big");
 }
 
-// Neo-PostOffice: lays the header rows out from fixed measurements (as in
+// Hawthorn: lays the header rows out from fixed measurements (as in
 // helpdesk.fld: rows 25 pixels apart, the first 5 below the top of the
 // header area). The old code worked out each move from where the other
 // rows were, so after a window resize it stacked every row on the To row.
@@ -1282,7 +1282,7 @@ void cb_compose_header_shrink (Fl_Widget */*x*/, Composer_Window *W)
 	composer_layout (W, false);
 }
 
-// The address book buttons beside To, CC and BCC (Neo-PostOffice): the
+// The address book buttons beside To, CC and BCC (Hawthorn): the
 // address book opens for this composer; a double-click there addresses the
 // entry in the field whose button was pressed.
 void addressbook_open (void *composer, int field);
@@ -1336,7 +1336,7 @@ void composer_show_field (void *composer, int field)
 
 
 //===============================================================================
-// CALLBACK		cb_edit_draft_m (Neo-PostOffice)
+// CALLBACK		cb_edit_draft_m (Hawthorn)
 // SENDER		Message -> Edit Draft
 // SYNOPSIS		opens a message from OutBox -> Drafts (one that could not be
 //				sent) in a composer, to correct it and send it again. The

@@ -34,7 +34,7 @@ public:
 	virtual bool			 KeepsConnection (void) { return false; }
 	bool					 UserCheck = false;	// this check was asked for (not scheduled)
 	virtual void			 Expire (void);
-	// The user opened a message whose body was already here (Neo-PostOffice).
+	// The user opened a message whose body was already here (Hawthorn).
 	virtual void			 MarkRead (char *) {}
 	// Mailboxes that keep flags and real folders (Maildir).
 	virtual bool			 KeepsFlags (void) { return false; }
@@ -62,7 +62,7 @@ public:
 	// Subscriptions (IMAP): FolderOp "list" answers with CLASS_FOLDERLIST,
 	// "subscriptions" takes "+name" / "-name" lines of server names.
 	virtual bool			 CanSubscribe (void) { return false; }
-	// Search on the server (Neo-PostOffice): the Message-IDs of the
+	// Search on the server (Hawthorn): the Message-IDs of the
 	// messages in the given folders that match. -1 when the mailbox has no
 	// server search (the mailbox then searches its own copies); 0 with
 	// error set when the search failed; 1 when it was done.
@@ -297,7 +297,7 @@ private:
 	bool					 Told;
 };
 
-// Neo-PostOffice: mailboxes kept as files on this computer, one file per
+// Hawthorn: mailboxes kept as files on this computer, one file per
 // message, with real folders (Maildir, MH). The checking, reading and flag
 // handling are shared here; the formats supply scanning and file changes.
 class LocalMailHandler : public MailHandler

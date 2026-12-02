@@ -122,7 +122,7 @@ const char *single_file_request (void)
 	return file_request (NULL, NULL, "", false);
 }
 
-// The file requester (Neo-PostOffice: with a title, a starting folder and
+// The file requester (Hawthorn: with a title, a starting folder and
 // name, and a folder mode in which OK returns the folder shown). "" if
 // cancelled.
 const char *file_request (const char *title, const char *dir, const char *name, bool folder)

@@ -35,7 +35,7 @@ public:
   }
 
   void label(char* ptr) {
-    // strdup'ed, so free() (Neo-PostOffice: was delete)
+    // strdup'ed, so free() (Hawthorn: was delete)
     free(label_);
     label_ = ptr ? strdup(ptr) : 0;
   }

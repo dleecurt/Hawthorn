@@ -218,7 +218,7 @@ TextMessage::TextMessage (WordList *W)
 		oldlen = curlen;
 	}
 	// The paragraph still being built at the end belongs to the text too
-	// (Neo-PostOffice: it was dropped unless its last line was short, so a
+	// (Hawthorn: it was dropped unless its last line was short, so a
 	// reply lost the original's last paragraph).
 	if (P->Text->Count > 0)
 	{
@@ -300,7 +300,7 @@ WordList *TextMessage::Get (int quoted)
 				ind = 0;
 			}
 			// Lines of at most the composer's wrap width in characters
-			// (Neo-PostOffice: was 74 bytes, and a longer word was cut to
+			// (Hawthorn: was 74 bytes, and a longer word was cut to
 			// 70 bytes after "(...)"; now it gets a line of its own).
 			inc = 1;
 			while ( (j<P->Text->Count) && (total + (ln = (int) flowed::Length (P->Text->Get(j))) <= width) )

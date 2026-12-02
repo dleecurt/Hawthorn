@@ -1,8 +1,8 @@
 //===============================================================================
-// certstore (Neo-PostOffice)
+// certstore (Hawthorn)
 // --------------------------
-// The CA certificates trusted by Neo-PostOffice's own TLS connections on top
-// of the system's: one PEM file per certificate in ~/.postoffice/certs,
+// The CA certificates trusted by Hawthorn's own TLS connections on top
+// of the system's: one PEM file per certificate in ~/.hawthorn/certs,
 // named after its SHA-256 fingerprint. GNU LGPL like PostOffice itself.
 //===============================================================================
 
@@ -132,7 +132,7 @@ namespace
 std::string certstore::Dir (void)
 {
 	const char *home = getenv ("HOME");
-	std::string base = std::string (home ? home : ".") + "/.postoffice";
+	std::string base = std::string (home ? home : ".") + "/.hawthorn";
 	std::string dir = base + "/certs";
 	mkdir (base.c_str (), 0700);
 	mkdir (dir.c_str (), 0700);

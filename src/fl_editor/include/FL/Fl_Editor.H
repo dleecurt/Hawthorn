@@ -147,14 +147,14 @@ protected:
 	virtual FL_EXPORT int HandleCursorKey(int key, const char *text, int len, int state);
 	FL_EXPORT void ShowCursor(CursorStyles show);
 	// Copies the marked text to the primary selection, and also to the
-	// clipboard when clipboard is true (Neo-PostOffice).
+	// clipboard when clipboard is true (Hawthorn).
 	FL_EXPORT void CopySelection(bool clearmarks, bool clipboard = false);
 	FL_EXPORT void draw();
 	virtual FL_EXPORT void DrawLine(long editorlineno, int left, int top, wString& line, fleditor_DrawState& state);
 	FL_EXPORT void PushState(const fleditor_DrawState& state);
 	FL_EXPORT void PopState();
 public:
-	// Neo-PostOffice: files dropped on the editor (a text/uri-list of
+	// Hawthorn: files dropped on the editor (a text/uri-list of
 	// file:// addresses) go to this hook instead of being pasted as text.
 	static void (*file_drop_hook) (Fl_Widget *, const char *uris);
 	bool dnd_drop_;
@@ -191,7 +191,7 @@ public:
 	FL_EXPORT void SelectAll();
 	// Wraps lines at cols characters of the (fixed-width) text font
 	// instead of the window edge; at the window edge when it is narrower.
-	// 0 wraps at the window edge (Neo-PostOffice).
+	// 0 wraps at the window edge (Hawthorn).
 	FL_EXPORT void WrapColumns(int cols);
 	int WrapColumns() const { return wrapcols_; }
 	private:
@@ -205,7 +205,7 @@ public:
 	void LoadFrom(const char *buffer) { engine->LoadFrom(buffer); ShowCursor(CURSOR_UNHIDE); SyncDisplay(); }
 	void SaveTo(char *buffer) { engine->SaveTo(buffer); }
 	long CharacterCount() { return engine->GetCharacterCount(); }
-	// Neo-PostOffice: the most bytes SaveTo(char *) writes, with the
+	// Hawthorn: the most bytes SaveTo(char *) writes, with the
 	// closing NUL (a line without a line end gets one).
 	long SaveSize() { return engine->GetCharacterCount() + engine->GetLineCount() + 1; }
 	void Clear() { engine->Clear(); redraw(); }

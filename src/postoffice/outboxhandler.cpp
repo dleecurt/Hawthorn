@@ -197,7 +197,7 @@ static SendOutcome deliver_message (MailBox *Parent, WordList *HeaderNames, Word
 }
 
 //-------------------------------------------------------------------------------
-// When to try a message again (Neo-PostOffice). Kept in retry.dat in the
+// When to try a message again (Hawthorn). Kept in retry.dat in the
 // outbox's directory, one line per message: Message ID, time of the first
 // failure, tries so far, time of the next try, and "held" (1: wait for a
 // check the user starts). A message is retried after 1, 5, 15 and 30
@@ -366,7 +366,7 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 
 			// A redirected message (Redirect) goes to its Resent- recipients
 			// from the Resent-From address; its own To, CC and From are the
-			// original's and stay as they are (Neo-PostOffice).
+			// original's and stay as they are (Hawthorn).
 			bool redirect = is_redirect (M);
 			const char *h_to = redirect ? "Resent-To" : "To";
 			const char *h_from = redirect ? "Resent-From" : "From";

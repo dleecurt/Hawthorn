@@ -32,7 +32,7 @@ Function {make_window()} {open
 char *LANGUAGE = PREFERENCES.Get_char_tree ("postoffice/international/language");
 Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)->Get_collection ("postoffice");} {}
   Fl_Window win_main {
-    label {Post Office 1.0}
+    label Hawthorn
     callback cb_exit open
     xywh {388 132 854 570} type Single hide resizable
     code0 {\#include "version.h"}
@@ -299,7 +299,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
         xywh {0 0 100 20} labelsize 12
       } {
         MenuItem {} {
-          label {About Postoffice}
+          label {About Hawthorn}
           callback cb_aboot
           xywh {0 0 100 20} labelsize 12
         }
@@ -1447,7 +1447,7 @@ Function {make_prefs_window()} {open
 char *LANGUAGE = PREFERENCES.Get_char_tree ("postoffice/international/language");
 Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)->Get_collection ("postoffice");} {}
   Fl_Window win_prefs {
-    label {Post Office Preferences Panel}
+    label {Hawthorn Preferences}
     callback cb_prefs_window
     xywh {44 41 650 556} type Single hide
     code0 {xloc(o, "win_prefs");}
@@ -1786,7 +1786,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
             xywh {230 75 390 160} box ENGRAVED_BOX color 51 align 5 hide
           } {
             Fl_Box {} {
-              label {This Neo-PostOffice was built without IMAP support: libetpan was not found when it was built. Install libetpan-dev (or the mail/libetpan port) and build again. This mailbox's settings are kept.}
+              label {This Hawthorn was built without IMAP support: libetpan was not found when it was built. Install libetpan-dev (or the mail/libetpan port) and build again. This mailbox's settings are kept.}
               xywh {245 85 360 140} labelsize 12 align 149
             }
           }
@@ -2267,7 +2267,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
             }
             Fl_Input in_prefs_id_smtppass {
               callback cb_prefs_id_smtppass
-              tooltip {Kept in ~/.postoffice/resource.rc (readable only by you). A password command keeps it out of that file.} xywh {415 393 190 20} type Secret labelsize 12 when 1 textsize 12
+              tooltip {Kept in ~/.hawthorn/resource.rc (readable only by you). A password command keeps it out of that file.} xywh {415 393 190 20} type Secret labelsize 12 when 1 textsize 12
             }
             Fl_Button {} {
               label {Password cmd}
@@ -2787,7 +2787,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
 
 Function {make_exitwindow()} {} {
   Fl_Window win_exit {
-    label {Post Office Shutdown} open
+    label {Hawthorn Shutdown} open
     xywh {914 262 279 100} type Single hide modal
   } {
     Fl_Group {} {open
@@ -2809,7 +2809,7 @@ Function {make_exitwindow()} {} {
 
 Function {make_wizard()} {} {
   Fl_Window win_wizard {
-    label {Post Office Installation Wizard} open
+    label {Hawthorn Setup} open
     xywh {721 585 680 372} type Single hide
   } {
     Fl_Group {} {open
@@ -2825,11 +2825,11 @@ Function {make_wizard()} {} {
           xywh {273 20 380 307} box THIN_DOWN_BOX color 50
         } {
           Fl_Box {} {
-            label {Welcome to Post Office.}
+            label {Welcome to Hawthorn.}
             xywh {283 30 360 20} labelfont 1 labelsize 18 align 149
           }
           Fl_Box {} {
-            label {This seems to be the first time you run Post Office from this account. You will be guided through the initial setup of the client. In the process, a directory called '.postoffice' will be created in your homedir. If, at any time, you need a clean start with the program you can move this directory out of the way and this wizard will reappear upon startup.}
+            label {This seems to be the first time you run Hawthorn from this account. You will be guided through the initial setup of the client. In the process, a directory called '.hawthorn' will be created in your homedir. If, at any time, you need a clean start with the program you can move this directory out of the way and this wizard will reappear upon startup.}
             xywh {283 55 355 140} labelsize 12 align 149
           }
           Fl_Group {} {open
@@ -2893,7 +2893,7 @@ Function {make_wizard()} {} {
             xywh {408 30 230 20} labelfont 1 labelsize 12 when 1 textsize 12
           }
           Fl_Box {} {
-            label {Autoconfig is a convenient way to distribute general settings department- or company-wide. If Post Office is widely used inside your company, you may want to ask your system administrator for this url. In other cases you can leave this empty.}
+            label {Autoconfig is a convenient way to distribute general settings department- or company-wide. If Hawthorn is widely used inside your company, you may want to ask your system administrator for this url. In other cases you can leave this empty.}
             xywh {283 70 355 125} labelsize 12 align 149
           }
           Fl_Group {} {open
@@ -2951,7 +2951,7 @@ Function {make_wizard()} {} {
           xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
         } {
           Fl_Box {} {
-            label {These checkboxes will create a few convenient settings for the incoming mailbox. Extra mailfolders and filters can be created to seperate incoming messages if they are related to mailinglists, or if they are bounces. Don't turn on automatic mailchecking if you want to be able to run Post Office in offline mode.}
+            label {These checkboxes will create a few convenient settings for the incoming mailbox. Extra mailfolders and filters can be created to seperate incoming messages if they are related to mailinglists, or if they are bounces. Don't turn on automatic mailchecking if you want to be able to run Hawthorn in offline mode.}
             xywh {283 100 360 95} labelsize 12 align 149
           }
           Fl_Check_Button {} {
@@ -3025,7 +3025,7 @@ Function {make_wizard()} {} {
 
 Function {make_aboot()} {} {
   Fl_Window win_aboot {
-    label {About Post Office} open
+    label {About Hawthorn} open
     xywh {891 716 239 299} type Single hide modal
   } {
     Fl_Group {} {open
@@ -3063,10 +3063,14 @@ Function {make_aboot()} {} {
           }
         }
         Fl_Box {} {
-          label {Post Office 0.7.2}
-          xywh {24 24 189 33} labelfont 1 labelsize 18
+          label Hawthorn
+          xywh {24 22 189 24} labelfont 1 labelsize 18
           code0 {\#include "version.h"}
           code1 {o->label (__RELEASESTRING);}
+        }
+        Fl_Box {} {
+          label {based on PostOffice 0.7.3}
+          xywh {24 45 189 14} labelsize 11
         }
         Fl_Group {} {open
           xywh {87 249 63 21} box BORDER_FRAME color 0

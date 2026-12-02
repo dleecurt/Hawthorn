@@ -1,5 +1,5 @@
 //===============================================================================
-// IMAP4Handler (Neo-PostOffice)
+// IMAP4Handler (Hawthorn)
 // -----------------------------
 // An IMAP4rev1 client (RFC 3501) built on libetpan. libetpan parses the
 // protocol; the connection is a NetStream, the same one the POP3 client
@@ -915,7 +915,7 @@ void IMAP4Handler::SaveState (void)
 		eprintf ("[imap] cannot save %s\n", tmp.c_str ());
 		return;
 	}
-	fprintf (F, "# Neo-PostOffice IMAP state, version 1\n");
+	fprintf (F, "# Hawthorn IMAP state, version 1\n");
 	for (auto &kv : State)
 	{
 		const FolderState &st = kv.second;
@@ -1976,7 +1976,7 @@ bool IMAP4Handler::DeliverRaw (const std::string &raw, const char *folder, const
 		err = "cannot write " + tmp + ": " + strerror (errno);
 		return false;
 	}
-	fprintf (F, "Neo-PostOffice-Spool: %s\t%s\n", folder, keep.c_str ());
+	fprintf (F, "Hawthorn-Spool: %s\t%s\n", folder, keep.c_str ());
 	bool ok = fwrite (raw.data (), 1, raw.size (), F) == raw.size ();
 	ok = fflush (F) == 0 && ok;
 	ok = fsync (fileno (F)) == 0 && ok;
@@ -2026,12 +2026,16 @@ bool IMAP4Handler::FlushSpool (int jid)
 		while ((got = fread (buf, 1, sizeof (buf), F)) > 0) text.append (buf, got);
 		fclose (F);
 		size_t nl = text.find ('\n'), tab = text.find ('\t');
-		if (text.compare (0, 22, "Neo-PostOffice-Spool: ") != 0 || nl == std::string::npos || tab == std::string::npos || tab > nl)
+		// Spooled by this version (Hawthorn-Spool) or before the rename
+		// (Neo-PostOffice-Spool).
+		size_t mark = text.compare (0, 16, "Hawthorn-Spool: ") == 0 ? 16
+			: text.compare (0, 22, "Neo-PostOffice-Spool: ") == 0 ? 22 : 0;
+		if (!mark || nl == std::string::npos || tab == std::string::npos || tab > nl)
 		{
 			give_up ("A message waiting to be stored on " + Host + " is damaged.");
 			continue;
 		}
-		std::string folder = text.substr (22, tab - 22), flags = text.substr (tab + 1, nl - tab - 1);
+		std::string folder = text.substr (mark, tab - mark), flags = text.substr (tab + 1, nl - tab - 1);
 		std::string server;
 		if (folder == "\\Sent") server = SpecialFolder ("Sent", true);
 		else for (const Folder &f : Folders) if (f.Client == folder) server = f.Server;
@@ -2755,7 +2759,7 @@ void IMAP4Handler::FolderOp (const char *op, const char *a, const char *b)
 
 
 //===============================================================================
-// Search (Neo-PostOffice): UID SEARCH in each folder, the server matching
+// Search (Hawthorn): UID SEARCH in each folder, the server matching
 // without regard to case (FROM, TO or CC, SUBJECT, BODY, TEXT); the UIDs
 // found become the messages' Message-IDs here. Only messages the client
 // has listed are returned.

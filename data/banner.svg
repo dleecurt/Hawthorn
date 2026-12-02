@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hawthorn banner for the setup wizard and the splash screen
+     (src/postoffice/icons/xbanner.xpm, made by data/make-icon-header.sh).
+     LGPL-2.1, like the program. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="239" height="301" viewBox="0 0 239 301">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f5f8c"/>
+      <stop offset="1" stop-color="#3f6f97"/>
+    </linearGradient>
+  </defs>
+  <rect width="239" height="301" fill="url(#sky)"/>
+  <!-- the icon, large and faded, as the old banner had its envelope -->
+  <image xlink:href="hawthorn.svg" x="0" y="78" width="230" height="230" opacity="0.35"
+         transform="rotate(-12 115 190)"/>
+  <text x="119.5" y="86" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold"
+        font-size="40" fill="#000" opacity="0.35">Hawthorn</text>
+  <text x="117" y="83" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold"
+        font-size="40" fill="#f3e24a" stroke="#7d6a12" stroke-width="1">Hawthorn</text>
+  <text x="119.5" y="284" text-anchor="middle" font-family="DejaVu Serif" font-size="19"
+        fill="#ffffff">X11 Mail Client</text>
+</svg>

@@ -140,7 +140,7 @@ void Var::Load (FILE *F)
 			}
 			else if (strchr (Buffer, '{'))
 			{
-				// Neo-PostOffice: the name is everything before the opening
+				// Hawthorn: the name is everything before the opening
 				// brace, so names may contain spaces (folders named after IMAP or Maildir folders).
 				ps = 0;
 				while ((Buffer[ps])&&(Buffer[ps]<=' ')) ++ps;
@@ -163,7 +163,7 @@ void Var::Save (const char *fname)
 //	Value *myValue;
 	FILE *F;
 	
-	// Private to the user: the settings hold passwords (Neo-PostOffice).
+	// Private to the user: the settings hold passwords (Hawthorn).
 	int fd = open (fname, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
 	if (fd >= 0)
 	{

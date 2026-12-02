@@ -1,7 +1,7 @@
 #ifndef _MAILHEADERS_H
 #define _MAILHEADERS_H 1
 //===============================================================================
-// Neo-PostOffice: helpers for reading e-mail header fields
+// Hawthorn: helpers for reading e-mail header fields
 // ---------------------------------------------------------
 // Used by the Maildir and MH mailboxes, search and the composer.
 //===============================================================================
@@ -42,7 +42,7 @@ namespace mailheaders
 	// ISO-8859-1.
 	std::string			ToUTF8 (const std::string &text, const std::string &charset);
 
-	// For writing (Neo-PostOffice): text with non-ASCII characters as RFC
+	// For writing (Hawthorn): text with non-ASCII characters as RFC
 	// 2047 encoded words (=?UTF-8?B?...?=, each at most 75 characters,
 	// never splitting a character); ASCII text is returned as it is.
 	std::string			EncodeWords (const std::string &text);
@@ -55,7 +55,7 @@ namespace mailheaders
 	// brackets; each item is trimmed and empty items are dropped.
 	std::vector<std::string>	SplitAddresses (const std::string &list);
 
-	// For reading (Neo-PostOffice): an address list with encoded words in
+	// For reading (Hawthorn): an address list with encoded words in
 	// the display names decoded. A name with characters that are special in
 	// an address (a comma, say) is put in quotes, so the result can be
 	// used in a To or CC field as it is.

@@ -1,9 +1,9 @@
 //===============================================================================
-// POP3Handler (Neo-PostOffice)
+// POP3Handler (Hawthorn)
 // ----------------------------
 // Collects mail from a POP3 server (RFC 1939), over TLS (port 995), after
 // STLS (RFC 2595, port 110); never without encryption, as the password
-// would be sent in the clear. Rewritten for Neo-PostOffice on NetStream; the settings and
+// would be sent in the clear. Rewritten for Hawthorn on NetStream; the settings and
 // the uidl.dat file of PostOffice 0.7 are kept.
 //
 // - Every operation (check, fetching a body, deleting, expiring) is one

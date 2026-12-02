@@ -1,7 +1,7 @@
 //===============================================================================
 // PGStorage
 // ---------
-// Neo-PostOffice: a MailStorage implementation that keeps a mailbox's
+// Hawthorn: a MailStorage implementation that keeps a mailbox's
 // messages, and its index (folders, envelope, read state), in PostgreSQL.
 //
 // Tables (created on first use, see docs/postgresql-storage.sql):
@@ -144,7 +144,9 @@ bool PGStorage::EnsureSchema (void)
 		return false;
 	if (r.Get (0, 0) == "t" && r.Get (0, 1) == "t") return true;
 
-	// Serialize creation between clients starting at the same time.
+	// Serialize creation between clients starting at the same time. (The
+	// lock keeps its pre-1.0 name so older and newer clients still wait
+	// for each other.)
 	bool ok = Check (Conn->Begin(), "creating tables")
 		&& Check (Conn->Exec ("SELECT pg_advisory_xact_lock(hashtext('neo-postoffice schema'))"),
 				  "creating tables")

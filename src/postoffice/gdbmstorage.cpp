@@ -281,7 +281,7 @@ bool GDBMStorage::Retrieve (MailMessage *M)
 	
 	StorageNode *Nod = Find_ (M->MsgID);
 
-	// Neo-PostOffice: the index record is only rewritten now and then, so
+	// Hawthorn: the index record is only rewritten now and then, so
 	// after a crash it can miss messages whose records are in the database.
 	// Look for them there and put them back in the index.
 	if (!Nod) Nod = Recover_ (M->MsgID);
@@ -520,7 +520,7 @@ void GDBMStorage::Delete (StorageNode *N)
 	}
 }
 
-// Neo-PostOffice: rebuilds the index node of a message whose records are in
+// Hawthorn: rebuilds the index node of a message whose records are in
 // the database but not in the index (lost in a crash). Called with the lock
 // held; returns NULL when the database has no headers for it.
 StorageNode *GDBMStorage::Recover_ (const char *msgid)

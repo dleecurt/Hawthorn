@@ -95,7 +95,7 @@ char *eaddr2addr (char *eaddr)
 		left = eaddr;
 		while ( *left == ' ' ) ++left;
 		right = left + strlen (left);
-		// Trailing spaces left out (Neo-PostOffice: checked the byte before
+		// Trailing spaces left out (Hawthorn: checked the byte before
 		// an empty string, and wrote into the caller's string, which can be
 		// a literal).
 		while ( right > left && *(right-1) == ' ' ) --right;

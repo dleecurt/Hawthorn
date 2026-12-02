@@ -182,7 +182,7 @@ void new_folderitem (MailMessage *M)
 
 	// build up line for indexview
 
-	// Neo-PostOffice: decoded (RFC 2047) and bounded; tabs would split columns.
+	// Hawthorn: decoded (RFC 2047) and bounded; tabs would split columns.
 	std::string subject = mailheaders::Decode (M->Envelope->Get (ENVELOPE_SUBJECT));
 	std::string sender = mailheaders::Decode (from);
 	for (char &c : subject) if (c == '\t') c = ' ';

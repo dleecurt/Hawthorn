@@ -94,7 +94,7 @@ class BoxData
 		char			*foldername;
 };
 
-// Neo-PostOffice: the mailbox and folder of the tree node under the pointer
+// Hawthorn: the mailbox and folder of the tree node under the pointer
 // (for dropping messages on a folder). False if it is not over a folder.
 bool tree_folder_at_pointer (MailBox *&box, const char *&folder)
 {
@@ -110,7 +110,7 @@ bool tree_folder_at_pointer (MailBox *&box, const char *&folder)
 }
 
 //===============================================================================
-// Neo-PostOffice: managing Maildir folders (right-click menu and File menu)
+// Hawthorn: managing Maildir folders (right-click menu and File menu)
 //===============================================================================
 
 extern MailBox *currentmailbox;
@@ -336,7 +336,7 @@ static void tree_context_menu (Fl_Toggle_Node *n)
 	BoxData *B = (BoxData *) n->data();
 	MailBox *box = B->mailbox;
 	if (!box) return;
-	// A search's results (Neo-PostOffice): only closing it makes sense.
+	// A search's results (Hawthorn): only closing it makes sense.
 	if (B->foldername && box->GetView (B->foldername) && box->GetView (B->foldername)->IsSearch)
 	{
 		Fl_Menu_Item sitems[] = {
@@ -418,7 +418,7 @@ void update_tree (Fl_Scroll *scr)
 	int first = 0;
 
 	// Remember the selected folder and the scroll position, to keep them
-	// when the tree is rebuilt (Neo-PostOffice).
+	// when the tree is rebuilt (Hawthorn).
 	std::string sel_box, sel_folder;
 	int scroll_y = scr->yposition();
 	if (TREE && TREE->selected() && TREE->selected()->data())
@@ -475,7 +475,7 @@ void update_tree (Fl_Scroll *scr)
 			Fl_Toggle_Node *nod;
 			
 			snprintf (buf, sizeof (buf), "%s (%d)", MailBoxList[x]->Name, MailBoxList[x]->Count);
-			// Neo-PostOffice: mailbox nodes carry their mailbox (folder "") for
+			// Hawthorn: mailbox nodes carry their mailbox (folder "") for
 			// the right-click menu and so selecting one makes it current.
 			nod = TREE->add_next (buf, 1, &pixmap_folder, (void *) new BoxData (MailBoxList[x], (char *) ""));
 			if (MailBoxList[x]->Open) TREE->open (nod);
@@ -528,7 +528,7 @@ void update_tree (Fl_Scroll *scr)
 	Fl::flush();
 }
 
-// Selects a folder in the tree and shows it (Neo-PostOffice: the search
+// Selects a folder in the tree and shows it (Hawthorn: the search
 // opens its results this way).
 void tree_select_folder (MailBox *box, const char *folder)
 {
@@ -558,7 +558,7 @@ void tree_select_folder (MailBox *box, const char *folder)
 }
 
 // Updates the message counts next to the mailbox names without rebuilding
-// the tree (Neo-PostOffice).
+// the tree (Hawthorn).
 void update_tree_counts (void)
 {
 	if (!TREE) return;

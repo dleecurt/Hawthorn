@@ -1,5 +1,5 @@
 // Line wrapping and format=flowed (RFC 3676) for the text you write
-// (Neo-PostOffice).
+// (Hawthorn).
 
 #include "flowed.h"
 #include "var.h"

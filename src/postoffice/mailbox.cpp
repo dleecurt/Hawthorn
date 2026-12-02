@@ -105,8 +105,8 @@ MailBox::MailBox (ITCPipe *ui, char *name)
     {
         const char *HOME = getenv ("HOME");
         if (!HOME) HOME = "/tmp";
-        DirectoryPrefix = new char [strlen (HOME) + strlen ("/.postoffice/.box") + strlen (Name) + 3];
-        sprintf (DirectoryPrefix, "%s/.postoffice/%s.box", HOME, Name);
+        DirectoryPrefix = new char [strlen (HOME) + strlen ("/.hawthorn/.box") + strlen (Name) + 3];
+        sprintf (DirectoryPrefix, "%s/.hawthorn/%s.box", HOME, Name);
         PREFROOT->Set_char ("prefix", DirectoryPrefix);
     }
 
@@ -117,7 +117,7 @@ MailBox::MailBox (ITCPipe *ui, char *name)
 
     if (stat (HOME, &mystat)==0)
     {
-        snprintf (path, sizeof (path), "%s/.postoffice", HOME);
+        snprintf (path, sizeof (path), "%s/.hawthorn", HOME);
         if (stat (path, &mystat)!=0)
         {
             mkdir (path, 0700);
@@ -126,7 +126,7 @@ MailBox::MailBox (ITCPipe *ui, char *name)
     }
 
 #ifdef USE_GDBM
-    // Neo-PostOffice: each mailbox stores its mail either in local GDBM
+    // Hawthorn: each mailbox stores its mail either in local GDBM
     // files (the default) or in PostgreSQL ("storage" = "pgsql").
     if (strcasecmp (PREFROOT->Get_char ("storage"), "pgsql") == 0)
     {
@@ -257,8 +257,8 @@ MailBox::MailBox (ITCPipe *ui)
 
     const char *HOME = getenv ("HOME");
     if (!HOME) HOME = "/tmp";
-    DirectoryPrefix = new char [strlen (HOME) + strlen ("/.postoffice/.box") + strlen (Name) + 3];
-    sprintf (DirectoryPrefix, "%s/.postoffice/%s.box", HOME, Name);
+    DirectoryPrefix = new char [strlen (HOME) + strlen ("/.hawthorn/.box") + strlen (Name) + 3];
+    sprintf (DirectoryPrefix, "%s/.hawthorn/%s.box", HOME, Name);
 
     char path[256];
 
@@ -266,7 +266,7 @@ MailBox::MailBox (ITCPipe *ui)
 
     if (stat (HOME, &mystat)==0)
     {
-        snprintf (path, sizeof (path), "%s/.postoffice", HOME);
+        snprintf (path, sizeof (path), "%s/.hawthorn", HOME);
         if (stat (path, &mystat)!=0)
         {
             mkdir (path, 0700);
@@ -317,7 +317,7 @@ MailBox::~MailBox (void)
 
 // Reads the mailbox's index file into entries.
 // The index's flags field: the message's own bits, and from bit 8 its
-// flagged, replied and forwarded flags (Neo-PostOffice; indexes of 0.7
+// flagged, replied and forwarded flags (Hawthorn; indexes of 0.7
 // have none there, and only the low bits are read back as message bits).
 static int index_flags (MailMessage *M)
 {
@@ -492,7 +492,7 @@ void MailBox::SaveMailBox (void)
 
     if (stat (HOME, &mystat)==0)
     {
-        snprintf (path, sizeof (path), "%s/.postoffice", HOME);
+        snprintf (path, sizeof (path), "%s/.hawthorn", HOME);
         if (stat (path, &mystat)!=0)
         {
             mkdir (path, 0700);
@@ -570,7 +570,7 @@ void MailBox::SaveMailBox (void)
                 M = (MailMessage *) M->BNext;
             }
 
-            // On disk before it replaces the old one (Neo-PostOffice).
+            // On disk before it replaces the old one (Hawthorn).
             fflush (OUT);
             fsync (fileno (OUT));
             fclose (OUT);
@@ -932,14 +932,14 @@ void MailBox::ClearBiff (void)
 }
 
 //===============================================================================
-// Neo-PostOffice: copying and moving messages into a Maildir mailbox
+// Hawthorn: copying and moving messages into a Maildir mailbox
 //===============================================================================
 
 extern MailBox *MailBoxList[16];
 
 // One part for a multipart body: its MIME headers, a blank line and its
 // body. Each part gets its type, file name (RFC 2231 for non-ASCII) and
-// transfer encoding (kept in the x-neo-cte parameter); Neo-PostOffice's own
+// transfer encoding (kept in the x-neo-cte parameter); Hawthorn's own
 // parameters (x-neo-...) are left out.
 static std::string mime_part (MailPart *P)
 {
@@ -953,7 +953,7 @@ static std::string mime_part (MailPart *P)
         body.erase (body.size() - 2);
     while (!body.empty() && (body.back() == '\n' || body.back() == '\r')) body.pop_back();
     body += "\n";
-    // Parts parsed by Neo-PostOffice carry their transfer encoding as
+    // Parts parsed by Hawthorn carry their transfer encoding as
     // the parameter x-neo-cte; older ones do not.
     std::string type = P->ContentType && *P->ContentType ? P->ContentType : "text/plain";
     std::string cte = mailheaders::Param (type, "x-neo-cte");
@@ -996,7 +996,7 @@ static std::string new_boundary (void)
 {
     static unsigned serial = 0;
     char boundary[80];
-    snprintf (boundary, sizeof (boundary), "neo-postoffice-%lx-%x-%u", (long) time (NULL), (unsigned) rand(), ++serial);
+    snprintf (boundary, sizeof (boundary), "hawthorn-%lx-%x-%u", (long) time (NULL), (unsigned) rand(), ++serial);
     return boundary;
 }
 
@@ -1098,7 +1098,7 @@ static std::string rebuild_raw (MailMessage *M)
     // as one (0.9.4 keeps the multiparts' nesting with the parts).
     MailPart *first = M->GetPart (0);
     bool multi = M->Count > 1 || (first && first->ContentType && strstr (first->ContentType, "; x-neo-mp="));
-    std::string out = "X-Neo-PostOffice-Rebuilt: the original was no longer available; rebuilt from the local copy\n";
+    std::string out = "X-Hawthorn-Rebuilt: the original was no longer available; rebuilt from the local copy\n";
     for (int i = 0; i < M->HeaderNames->Count; ++i)
     {
         const char *n = M->HeaderNames->Get (i);
@@ -1125,7 +1125,7 @@ static std::string rebuild_raw (MailMessage *M)
 // The original text of a message as it came in (Maildir/MH file, or the
 // message fetched again with its raw text kept), else rebuilt from the
 // local copy; flags are its Maildir flag letters. False with error set
-// when there is none. Runs on the mailbox's own thread (Neo-PostOffice).
+// when there is none. Runs on the mailbox's own thread (Hawthorn).
 bool MailBox::FetchRaw (const char *msgid, std::string &raw, std::string &flags, std::string &error)
 {
     if (Handler->ExportRaw ((char *) msgid, raw, flags)) return true;
@@ -1180,7 +1180,7 @@ void MailBox::TransferMessage (const char *msgid, const char *target, const char
 }
 
 // Redirect: the original's raw text goes to the user interface, which
-// queues it in the OutBox with Resent- headers (Neo-PostOffice).
+// queues it in the OutBox with Resent- headers (Hawthorn).
 void MailBox::RedirectMessage (const char *msgid, const char *from, const char *to)
 {
     std::string raw, flags, error;
@@ -1196,7 +1196,7 @@ void MailBox::RedirectMessage (const char *msgid, const char *from, const char *
     ToUI->PostMessage (CLASS_REDIRECTED, NO_SUBCLASS, W);
 }
 
-// Refilter (Neo-PostOffice): every message of the mailbox is sorted into
+// Refilter (Hawthorn): every message of the mailbox is sorted into
 // its folders again by the folders' filters, as when the mailbox is
 // loaded at start-up; the window then shows the result.
 void MailBox::Refilter (void)
@@ -1211,7 +1211,7 @@ void MailBox::Refilter (void)
     ToUI->PostMessage (CLASS_NEWFOLDER, NO_SUBCLASS, Name, "");
 }
 
-// Search (Neo-PostOffice): the messages of one folder ("" = all of the
+// Search (Hawthorn): the messages of one folder ("" = all of the
 // mailbox's folders) that match; the results go to the window, which
 // shows them in a "Search results" folder. The server searches IMAP
 // folders; otherwise the stored messages are searched here, their text

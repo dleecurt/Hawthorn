@@ -1,7 +1,7 @@
 #ifndef _NETSTREAM_H
 #define _NETSTREAM_H 1
 //===============================================================================
-// NetStream (Neo-PostOffice)
+// NetStream (Hawthorn)
 // --------------------------
 // A connection to a mail server for the POP3 and IMAP clients: TCP over
 // IPv4 or IPv6, optionally TLS from the start or after a STARTTLS/STLS

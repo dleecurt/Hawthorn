@@ -1,7 +1,7 @@
 #ifndef _PODB_H
 #define _PODB_H 1
 //===============================================================================
-// Neo-PostOffice database layer
+// Hawthorn database layer
 // -----------------------------
 // A small driver-independent interface to SQL databases, used by the
 // PostgreSQL mail storage.
@@ -91,7 +91,7 @@ namespace podb
 	};
 
 	// Opens a PostgreSQL connection. conninfo is a libpq connection string
-	// such as "host=db dbname=postoffice user=me"; an empty string uses the
+	// such as "host=db dbname=hawthorn user=me"; an empty string uses the
 	// libpq defaults (PGHOST, PGDATABASE, ~/.pgpass, ...). Returns NULL and
 	// sets error if the build has no PostgreSQL support or connecting fails.
 	std::unique_ptr<Connection>	ConnectPostgreSQL (const std::string &conninfo, std::string &error);

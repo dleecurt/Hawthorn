@@ -1217,13 +1217,13 @@ void cb_prefs_mailbox_flags (Fl_Choice */*b*/, void */*v*/)
 	}
 }
 
-// Neo-PostOffice: where a mailbox stores its mail.
+// Hawthorn: where a mailbox stores its mail.
 void cb_prefs_storage (Fl_Choice */*c*/, void */*v*/)
 {
 	if (!PREFS_CURRENTBOX) return;
 	if (ch_prefs_storage->value() == 1 && !podb::HavePostgreSQL())
 	{
-		fl_alert ("This build of Neo-PostOffice has no PostgreSQL support.");
+		fl_alert ("This build of Hawthorn has no PostgreSQL support.");
 		ch_prefs_storage->value (0);
 	}
 	PREFS_MBOX_CHANGE=1;
@@ -1255,7 +1255,7 @@ void cb_prefs_window (Fl_Window */*w*/, void */*v*/)
 }
 
 // The signature editor holds the selected identity's signature: stored
-// when another identity is chosen and at Apply / Save (Neo-PostOffice;
+// when another identity is chosen and at Apply / Save (Hawthorn;
 // before, it was only stored when another field of the identity changed).
 static void store_signature (void)
 {
@@ -1441,7 +1441,7 @@ void cb_prefs_id_sentbox (Fl_Choice *c, void *)
 	PREFS_CURRENTIDENT->Set_char ("sent_imap", (char *) (v > 0 && v < (int) sentbox_names.size () ? sentbox_names[v].c_str () : ""));
 }
 
-// The identity's outgoing mail server (Neo-PostOffice). An empty
+// The identity's outgoing mail server (Hawthorn). An empty
 // encryption setting means TLS.
 static void identity_smtp_changed (void)
 {
@@ -1517,7 +1517,7 @@ void cb_prefs_delivery (Fl_Choice *c, void */*v*/)
 	show_delivery ();
 }
 
-// Config -> Network -> Print command (Neo-PostOffice): print.cpp.
+// Config -> Network -> Print command (Hawthorn): print.cpp.
 void cb_prefs_printcmd (Fl_Input *i, void */*v*/)
 {
 	LPREFERENCES.Get_collection ("postoffice")->Get_collection ("gui")->Get_collection ("action")->Set_char ("print", (char *) i->value ());
@@ -1553,14 +1553,14 @@ void cb_prefs_apply (Fl_Button */*b*/, void */*v*/)
 	
 	Fl_Scroll *scr = current_boxlist;
 	
-	snprintf (buf, sizeof (buf), "%s/.postoffice/resource.rc.bak", getenv ("HOME"));
+	snprintf (buf, sizeof (buf), "%s/.hawthorn/resource.rc.bak", getenv ("HOME"));
 	PREFERENCES.Save (buf);
 	
 //	br_folderindex->clear();
 	br_message->clear();
 
 	// The mailboxes are deleted and made again below: remember which one is
-	// shown, to point at its new self afterwards (Neo-PostOffice).
+	// shown, to point at its new self afterwards (Hawthorn).
 	std::string shown_box = currentmailbox ? currentmailbox->Name : "";
 
 	if (PREFS_MBOX_CHANGE)
@@ -1761,7 +1761,7 @@ void cb_prefs_style_update (Fl_Button */*b*/, void */*d*/)
 
 
 //-------------------------------------------------------------------------------
-// Config -> Certificates (Neo-PostOffice): the CA certificate store. Changes
+// Config -> Certificates (Hawthorn): the CA certificate store. Changes
 // take effect at once (the next connection), not with OK.
 //-------------------------------------------------------------------------------
 

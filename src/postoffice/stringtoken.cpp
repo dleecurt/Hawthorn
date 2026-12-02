@@ -35,7 +35,7 @@ const char *StringTokenList::open_token (const char *string)
 		return (const char *) tok->BKey;
 	}
 	
-	// Neo-PostOffice: a new token has one user. It started at 0, so the
+	// Hawthorn: a new token has one user. It started at 0, so the
 	// first close of a string shared by two envelopes deleted it while the
 	// other still pointed to it.
 	tok = new StringToken (string, root);

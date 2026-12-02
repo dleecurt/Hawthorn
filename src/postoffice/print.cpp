@@ -1,4 +1,4 @@
-// Printing (Neo-PostOffice): the shown message's headers and text, with a
+// Printing (Hawthorn): the shown message's headers and text, with a
 // list of its attachments, as a plain UTF-8 text file handed to a print
 // command. The command is set in Config -> Network -> Print command
 // (postoffice/gui/action/print), default "lpr $": lpr works with CUPS and
@@ -136,8 +136,8 @@ static void print_message (void)
 
 	// The text in a private folder of its own, as for opened attachments.
 	const char *home = getenv ("HOME");
-	std::string root = std::string (home ? home : ".") + "/.postoffice/tmp";
-	mkdir ((std::string (home ? home : ".") + "/.postoffice").c_str (), 0700);
+	std::string root = std::string (home ? home : ".") + "/.hawthorn/tmp";
+	mkdir ((std::string (home ? home : ".") + "/.hawthorn").c_str (), 0700);
 	mkdir (root.c_str (), 0700);
 	std::string dtmpl = root + "/open-XXXXXX";
 	std::vector<char> buf (dtmpl.begin (), dtmpl.end ());
@@ -194,7 +194,7 @@ static void print_message (void)
 	close (pfd[0]);
 	if (rc == 0 && !finished)
 	{
-		// Still running: its file stays until Neo-PostOffice quits.
+		// Still running: its file stays until Hawthorn quits.
 		fl_message ("The print command \"%s\" is still running after a minute; "
 					"the message may still print.", tmpl);
 		return;

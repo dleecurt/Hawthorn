@@ -1,9 +1,9 @@
 #ifndef _CERTSTORE_H
 #define _CERTSTORE_H 1
 
-// Neo-PostOffice's own store of trusted CA certificates, used by every TLS
+// Hawthorn's own store of trusted CA certificates, used by every TLS
 // connection (POP3, IMAP, SMTP) on top of the system's CAs. Each
-// certificate is one PEM file in ~/.postoffice/certs named after its
+// certificate is one PEM file in ~/.hawthorn/certs named after its
 // SHA-256 fingerprint. Certificates get in only by importing a file.
 
 #include <string>
@@ -28,7 +28,7 @@ namespace certstore
 		bool		 NotYetValid = false;
 	};
 
-	// ~/.postoffice/certs (created, mode 700, when needed).
+	// ~/.hawthorn/certs (created, mode 700, when needed).
 	std::string		 Dir (void);
 
 	// The certificates in the store, sorted by name.

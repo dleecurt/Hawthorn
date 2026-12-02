@@ -2,7 +2,7 @@
 #include <rcl/library/editor.hpp>
 #include <rcl/library/strings.hpp>
 
-// Neo-PostOffice: text is UTF-8. A byte 10xxxxxx continues a character;
+// Hawthorn: text is UTF-8. A byte 10xxxxxx continues a character;
 // the cursor never stops on one, so moving, deleting and inserting work on
 // whole characters.
 static inline bool utf8_cont (char c)

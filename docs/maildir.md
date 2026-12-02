@@ -5,7 +5,7 @@ on this computer, for example `~/Maildir` filled by getmail, fetchmail
 or a local mail server. Folders in the Maildir++ layout used by Dovecot
 and Courier (`.Work`, `.Lists.2025`, ...) are shown as folders.
 
-    mail server --TLS--> getmail --> ~/Maildir --> Neo-PostOffice
+    mail server --TLS--> getmail --> ~/Maildir --> Hawthorn
 
 ## Setting it up
 
@@ -26,9 +26,9 @@ In your getmail rc file, deliver into the Maildir:
     path = ~/Maildir/
 
 getmail writes each message to `tmp/` and then moves it to `new/`, so
-Neo-PostOffice never sees a half-written message.
+Hawthorn never sees a half-written message.
 
-To have Neo-PostOffice run getmail itself, enter it as the mailbox's
+To have Hawthorn run getmail itself, enter it as the mailbox's
 *Fetch command* in Config → Mailboxes (for example
 `getmail --rcfile work.rc`): it then runs before every check, on *Check
 Mail* and at the mailbox's interval. See "Fetching mail with getmail or
@@ -61,7 +61,7 @@ ending in `Maildir/`).
     the source as the Delete button does. If the source no longer has it
     (for example it was deleted from a POP3 server after downloading),
     it is rebuilt from the local copy; such messages get an
-    `X-Neo-PostOffice-Rebuilt` header, as attachments may differ in
+    `X-Hawthorn-Rebuilt` header, as attachments may differ in
     detail from the original.
 - **Flags.** *Mark* on the toolbar or *Message → Flag / unflag* (Alt+G)
   flags or unflags the selected messages (Maildir flag *F*); flagged
@@ -71,7 +71,7 @@ ending in `Maildir/`).
   set by other programs are shown after the next check.
 - **Reading.** Opening a message gives it the Maildir *seen* flag: a file
   in `new/` moves to `cur/` as `name:2,S`, and its other flags are kept.
-- **Deleting.** Deleting a message in Neo-PostOffice deletes its file.
+- **Deleting.** Deleting a message in Hawthorn deletes its file.
 - **Other programs.** The Maildir is the authority. A message read,
   marked unread, flagged, moved or deleted by another program (mutt,
   Dovecot, a webmail) is shown that way after the next check.

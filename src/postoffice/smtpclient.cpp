@@ -1,5 +1,5 @@
 //===============================================================================
-// smtpclient (Neo-PostOffice)
+// smtpclient (Hawthorn)
 // ---------------------------
 // Sends mail straight to a mail server (RFC 5321, with RFC 3207 STARTTLS,
 // RFC 8314 implicit TLS, RFC 1870 SIZE, RFC 6152 8BITMIME and RFC 6531
@@ -484,7 +484,7 @@ static SmtpResult send_once (const SmtpServer &server, const std::string &mailfr
 				if (m == smtp_auth_mechanisms[i]) { mech = m; break; }
 		if (mech.empty ())
 		{
-			R.Error = "the mail server " + host + " offers no login method Neo-PostOffice knows (it offers: " +
+			R.Error = "the mail server " + host + " offers no login method Hawthorn knows (it offers: " +
 					  S.Ext["AUTH"] + ").";
 			R.Setup = true;
 			Reply q;

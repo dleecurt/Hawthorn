@@ -1,16 +1,19 @@
-# Neo-PostOffice
+# Hawthorn
 
-Neo-PostOffice is a modernized PostOffice, the X11 mail client (it also
+Hawthorn is a modernized PostOffice, the X11 mail client (it also
 read Usenet news; that support has been removed) written in C++ by **Pim van Riezen** (Mad Science Labs, Rotterdam) in
 1999–2000. It is based on the PostOffice 0.7.3 source release, which is
 preserved unchanged in
 [dleecurt/postoffice](https://github.com/dleecurt/postoffice).
 
+Until 1.0 the project was called **Neo-PostOffice** (see *The name*
+below).
+
 The modernization builds against the current FLTK 1.4 toolkit with CMake,
 compiles without warnings, and fixes bugs found along the way. The user
 interface and behavior are intentionally kept close to the original.
 
-Neo-PostOffice runs on Linux and the BSDs. The code for other systems
+Hawthorn runs on Linux and the BSDs. The code for other systems
 (IRIX, Solaris, SunOS, Windows) has been removed.
 
 ## Features
@@ -45,7 +48,7 @@ On Debian 13 (trixie):
                      libx11-dev libxext-dev libpq-dev libssl-dev libetpan-dev
     cmake -S . -B build
     cmake --build build -j$(nproc)
-    ./build/postoffice
+    ./build/hawthorn
 
 Install with `sudo cmake --install build` (default prefix `/usr/local`;
 choose another with `-DCMAKE_INSTALL_PREFIX=/usr` when configuring).
@@ -53,11 +56,12 @@ That installs:
 
 | File | What |
 |------|------|
-| `bin/postoffice` | the program (`postoffice --help`, `--version`) |
-| `share/man/man1/postoffice.1` | the manual page (`man postoffice`) |
-| `share/applications/neo-postoffice.desktop` | the desktop menu entry (Network / Email) |
-| `share/icons/hicolor/*/apps/neo-postoffice.*` | the icon, SVG and 16 to 256 pixel PNGs |
-| `share/doc/neo-postoffice/` | this README, the licence and `docs/` |
+| `bin/hawthorn` | the program (`hawthorn --help`, `--version`) |
+| `bin/postoffice` | a link to `hawthorn`, for the old name |
+| `share/man/man1/hawthorn.1` | the manual page (`man hawthorn`; `postoffice.1` links to it) |
+| `share/applications/hawthorn.desktop` | the desktop menu entry (Network / Email) |
+| `share/icons/hicolor/*/apps/hawthorn.*` | the icon, SVG and 16 to 256 pixel PNGs |
+| `share/doc/hawthorn/` | this README, the licence and `docs/` |
 
 For packages, stage the files with `DESTDIR=/tmp/pkg cmake --install
 build`.
@@ -69,16 +73,16 @@ To uninstall, run
 from the same build directory (it removes every file listed in
 `build/install_manifest.txt`, which the install wrote, and the
 documentation folder; add `DESTDIR=...` if the install used it). Your
-settings and mail in `~/.postoffice` are kept; remove that folder too to
+settings and mail in `~/.hawthorn` are kept; remove that folder too to
 take everything away. If the build directory is gone, build and install
 again with the same prefix, then uninstall.
-The icon is drawn in `data/neo-postoffice.svg`; after changing it, run
+The icon is drawn in `data/hawthorn.svg`; after changing it, run
 `data/make-icon-header.sh` to render the PNGs and the built-in window
 icon again.
 
-Release tarballs (`neo-postoffice-X.Y.Z.tar.gz`, with a SHA-256
+Release tarballs (`hawthorn-X.Y.Z.tar.gz`, with a SHA-256
 checksum) are on the
-[Releases](https://github.com/dleecurt/Neo-Postoffice/releases) page.
+[Releases](https://github.com/dleecurt/Hawthorn/releases) page.
 Every push is built by GitHub Actions on Debian 13 (normal, without
 libetpan, and with AddressSanitizer), FreeBSD and NetBSD.
 
@@ -111,7 +115,7 @@ FLTK, put its `bin` directory first in `PATH`, or pass
           -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
           -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
     cmake --build build-asan -j$(nproc)
-    ASAN_OPTIONS=detect_leaks=0 ./build-asan/postoffice
+    ASAN_OPTIONS=detect_leaks=0 ./build-asan/hawthorn
 
 Leak detection is off because the original code does not free everything
 at exit.
@@ -120,7 +124,7 @@ at exit.
 
 On first start a wizard asks for your name and e-mail address and,
 optionally, a POP3 server. Settings live in
-`~/.postoffice/resource.rc`. Remove or rename `~/.postoffice` to start
+`~/.hawthorn/resource.rc`. Remove or rename `~/.hawthorn` to start
 over.
 
 Settings are saved a moment after anything changes: Config, the address
@@ -140,14 +144,14 @@ Config → Mailboxes → *POP3 Account* collects mail from a POP3 server:
   Mailboxes set up before this option existed, or set to *None* in older
   versions, use STARTTLS.
 - **Certificates** are always checked against the system's certificate
-  authorities, Neo-PostOffice's own store (see *Certificates* below) and
+  authorities, Hawthorn's own store (see *Certificates* below) and
   the host name. *CA file* adds a PEM file with a CA for this mailbox
   only. There is no way to accept an unchecked certificate.
 - **Password**: the *Password* field, or a *Password command* whose
   first line of output is the password, for example
   `pass show mail/pop` or `secret-tool lookup service pop3 user me`;
   then nothing secret is kept in the settings. The settings file
-  (`~/.postoffice/resource.rc`) is now private to you (mode 600).
+  (`~/.hawthorn/resource.rc`) is now private to you (mode 600).
 - **Collection method**: headers only (the text is fetched when you open
   a message), complete messages, or complete messages deleted from the
   server afterwards. Deleting from the server happens only after the
@@ -165,8 +169,8 @@ certificate) are shown once, not at every automatic check.
 ## Certificates
 
 Every TLS connection (POP3, IMAP, and SMTP once the new client is in)
-trusts the system's certificate authorities plus Neo-PostOffice's own
-store, kept in `~/.postoffice/certs` (one PEM file per certificate,
+trusts the system's certificate authorities plus Hawthorn's own
+store, kept in `~/.hawthorn/certs` (one PEM file per certificate,
 named after its SHA-256 fingerprint). Use it for a local or company CA:
 
 - **Config → Certificates → Add...** takes a PEM file (one or more
@@ -344,7 +348,7 @@ mailbox, which opens by itself. They can be read, answered, forwarded,
 moved and deleted there as in their own folders. A new search replaces
 the results; right-click the folder → **Close search results** (or
 Folder → Delete folder while it is shown) removes it. It exists only in
-Neo-PostOffice, not on the server or on disk, and is gone after a
+Hawthorn, not on the server or on disk, and is gone after a
 restart.
 
 IMAP folders are searched by the server (IMAP SEARCH), so nothing is
@@ -388,7 +392,7 @@ are listed under the field. Up and Down choose, Enter or Tab (or a
 click) puts the entry in, and Escape closes the list.
 
 The address book is kept with the settings (`postoffice/contacts` in
-`~/.postoffice/resource.rc`). The address book of PostOffice 0.7.3
+`~/.hawthorn/resource.rc`). The address book of PostOffice 0.7.3
 (nickname and address only) is moved there when it is first opened.
 
 ## Printing
@@ -448,7 +452,7 @@ Config → Network → *Send mail with* chooses how they are delivered:
   `~/.msmtprc`. msmtp uses the account whose `from` is the message's
   sender, or its default account, so one account per identity just
   works.
-- **Built-in SMTP client (server per identity)**: Neo-PostOffice sends
+- **Built-in SMTP client (server per identity)**: Hawthorn sends
   the message itself to the mail server of the identity whose *Email
   From* address is the sender (Config → Identities → *Outgoing mail
   server*). See below.
@@ -518,7 +522,7 @@ Each reason is shown once per message. **Message → Edit Draft** opens a
 message from Drafts in the composer, with its recipients, subject,
 identity and text (the signature is added again when sent); sending it
 queues the corrected message and removes the draft. Retry times are
-kept in `~/.postoffice/OutBox.box/retry.dat`, so they survive a restart.
+kept in `~/.hawthorn/OutBox.box/retry.dat`, so they survive a restart.
 
 Clicking a link runs the command in the preference
 `postoffice/gui/action/http`, with `$` replaced by the URL. The default
@@ -556,11 +560,11 @@ Clicking a line offers:
   harmful. Programs, scripts, `.desktop` files, macro documents and
   similar files get a stronger warning. *Cancel* is the default (Return
   and Escape cancel); opening must be clicked. The file is written to a
-  private folder, `~/.postoffice/tmp` (readable only by you, never
+  private folder, `~/.hawthorn/tmp` (readable only by you, never
   executable), and opened with the command in the preference
   `postoffice/gui/action/attachment` (`$` stands for the file; the
   default is `xdg-open $`), with the file passed as a separate argument
-  as for links. The folder is emptied when Neo-PostOffice starts and
+  as for links. The folder is emptied when Hawthorn starts and
   quits.
 
 **Message → Save all attachments...** saves every attachment of the
@@ -589,7 +593,7 @@ want), and **Message → Edit Draft** brings back a draft's attachments.
 Each mailbox can keep its downloaded messages in PostgreSQL instead of
 GDBM files. In Config → Mailboxes, set *Store mail in* to PostgreSQL and
 enter a libpq connection string, for example
-`host=localhost dbname=postoffice user=me`. Leave the password out and
+`host=localhost dbname=hawthorn user=me`. Leave the password out and
 put it in `~/.pgpass`. The tables (`po_messages`, `po_parts`) are created
 on first use; `docs/postgresql-storage.sql` shows them. Messages from
 several mailboxes and users can share one database.
@@ -756,7 +760,7 @@ See the git history for details. In summary:
 - Deleting (or moving out) a message in an mbox mailbox removes it from
   the mbox file (0.7.3 only hid it). The file is locked with fcntl and a
   `.lock` file, the rest of the file is kept in a safety copy in
-  `~/.postoffice` while it is rewritten, and changes made to the file by
+  `~/.hawthorn` while it is rewritten, and changes made to the file by
   other programs are detected by Message-ID. If the file is locked by
   another program the message is hidden and deleted at a later check;
   a read-only mbox can be read, and deleting there only hides.
@@ -843,7 +847,7 @@ See the git history for details. In summary:
 
 ## Versions
 
-- **0.8.x**: one release per finished stage of work, each tagged in git
+- **0.8.x** (as Neo-PostOffice): one release per finished stage of work, each tagged in git
   (`v0.8.1`, `v0.8.2`, ...).
   - 0.8.1: security fixes (no unencrypted POP3/IMAP login, no header
     injection, private mailbox files).
@@ -876,14 +880,16 @@ See the git history for details. In summary:
     entry and an icon (also the window icon); `--help` and `--version`;
     GitHub Actions builds on Debian, FreeBSD and NetBSD, and release
     tarballs made automatically from version tags.
-- **1.0.0**: after 0.9.x has been in daily use for a while without
-  serious bugs. From then on, 1.0.1 and so on for fixes, 1.1.0 for new
+- **1.0.0**: the first release named Hawthorn (the rename, the move of
+  `~/.postoffice` to `~/.hawthorn` and a new icon come in the 1.0 release
+  candidate), after 0.9.x has been in daily use for a while without
+  serious bugs. Up to 0.9.5 the releases are Neo-PostOffice. From then on, 1.0.1 and so on for fixes, 1.1.0 for new
   features.
 
 ## Reporting bugs
 
 Info → Build Configuration → **Bug Report** opens a new issue on
-[GitHub](https://github.com/dleecurt/Neo-Postoffice/issues) in your web
+[GitHub](https://github.com/dleecurt/Hawthorn/issues) in your web
 browser, with the version details filled in (it uses the browser command
 set for links; a GitHub account is needed to send it). The old address,
 bugs@tarball.net, no longer exists.
@@ -899,6 +905,33 @@ recipient goes to OutBox → Drafts with a note, and the composer no longer
 sends a message without To, CC or BCC. A *Newsgroups* header on received
 mail is still shown, and filters can still match it.
 
+## The name
+
+Before 1.0 this project was **Neo-PostOffice**, the program was
+`postoffice` and its settings were in `~/.postoffice`. It is now
+**Hawthorn**, after the hedgerow tree, following the Unix mail clients
+Elm and Pine.
+
+Upgrading needs nothing from you:
+
+- The first time `hawthorn` starts, `~/.postoffice` is renamed to
+  `~/.hawthorn` (same files, same layout), the folder paths in the
+  settings are updated, and `~/.postoffice` is left as a link to
+  `~/.hawthorn` so anything that still uses the old path keeps working.
+  A message says so once. If the folder cannot be renamed,
+  `~/.hawthorn` is made a link to `~/.postoffice` instead.
+- `postoffice` is installed as a link to `hawthorn` (and `man
+  postoffice` shows this manual page) for now.
+- The GitHub repository moved from `dleecurt/Neo-Postoffice` to
+  `dleecurt/Hawthorn`; GitHub forwards the old address.
+
+## Credits
+
+Hawthorn is based on PostOffice by **Pim van Riezen** (main development),
+with **Vadim Kogan** (special ops and architecture) and **Eric the
+Pezking** (IMAP4 and more), Mad Science Labs, Rotterdam, 1999–2000. The
+About box keeps their names.
+
 ## Known issues and ideas
 
 Found while modernizing and left for later:
@@ -910,7 +943,7 @@ Found while modernizing and left for later:
 
 ## License
 
-PostOffice is licensed under the **GNU Lesser General Public License**
+Hawthorn, like PostOffice, is licensed under the **GNU Lesser General Public License**
 (see `LICENSE`, LGPL 2.1). The bundled components keep their own
 licenses:
 
@@ -919,7 +952,7 @@ licenses:
 - **Fl_Editor / librcl**: this copy contains no license statement. See
   `src/fl_editor/README.TXT` for the author's contact details.
 
-FLTK and GDBM are no longer bundled. Neo-PostOffice links against the
+FLTK and GDBM are no longer bundled. Hawthorn links against the
 system FLTK (LGPL with exceptions) and GDBM (GPL). Distributed binaries
 that link GDBM are therefore covered by the GPL.
 

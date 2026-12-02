@@ -89,7 +89,7 @@ MailStorage *StorageList::Open (const char *name, class MailBox *subs, short Typ
 				N->Subscribe (subs);
 				break;
 
-			case STORAGE_PGSQL: // PGStorage (Neo-PostOffice)
+			case STORAGE_PGSQL: // PGStorage (Hawthorn)
 				N = new PGStorage (name, mailbox ? mailbox : "", conninfo ? conninfo : "");
 				N->LoadIndex ();
 				N->Subscribe (subs);

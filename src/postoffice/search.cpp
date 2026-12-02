@@ -1,4 +1,4 @@
-// Search (Neo-PostOffice): the Search Messages window (File -> New Query,
+// Search (Hawthorn): the Search Messages window (File -> New Query,
 // the Search buttons). A search covers the folder that was open, or all
 // folders of its mailbox; it runs on the mailbox's thread
 // (MailBox::Search) and its results are shown in a "Search results"

@@ -310,7 +310,7 @@ FL_EXPORT void Fl_Editor::draw()
 			draw_child(**a);
 	}
 	ShowCursor(CURSOR_UNHIDE);
-	// No cursor in an editor that cannot be used (Neo-PostOffice).
+	// No cursor in an editor that cannot be used (Hawthorn).
 	if (active_r()) draw_child(*Cursor);
 }
 
@@ -600,7 +600,7 @@ FL_EXPORT int Fl_Editor::handle(int event)
 			CopySelection(false);	// set selection() so normal X mark-then-paste works.
 			selectlines =  false;
 			break;
-		// Neo-PostOffice: accept drops (files go to file_drop_hook).
+		// Hawthorn: accept drops (files go to file_drop_hook).
 		case FL_DND_ENTER:
 		case FL_DND_DRAG:
 		case FL_DND_LEAVE:
@@ -658,7 +658,7 @@ FL_EXPORT int Fl_Editor::HandleKey(int key, const char *text, int len, int state
 	if ( key < 256 )
 	{
 		// standard ASCII key.  
-		// Ctrl (and, for old habits, Alt) with X, C, V (Neo-PostOffice).
+		// Ctrl (and, for old habits, Alt) with X, C, V (Hawthorn).
 		if ( ( state & (FL_CTRL|FL_ALT) ) && !( state & FL_SHIFT ) )
 			switch ( key )
 			{

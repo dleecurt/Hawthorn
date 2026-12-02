@@ -1,5 +1,5 @@
 //===============================================================================
-// Neo-PostOffice database layer: common code
+// Hawthorn database layer: common code
 //===============================================================================
 
 #include "podb.h"
@@ -66,7 +66,7 @@ std::string Utf8 (const char *s)
 bool HavePostgreSQL (void) { return false; }
 std::unique_ptr<Connection> ConnectPostgreSQL (const std::string &, std::string &error)
 {
-	error = "this build of Neo-PostOffice has no PostgreSQL support";
+	error = "this build of Hawthorn has no PostgreSQL support";
 	return NULL;
 }
 #endif

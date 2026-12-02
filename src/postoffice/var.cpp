@@ -760,7 +760,7 @@ u_short Var::Get_type (const char *Val)
 // Rebuilds the lookup tree (rooted at First) and the cache from the list,
 // after an entry was removed or renamed. The original code relinked the
 // tree by hand and lost or duplicated entries when the first one was
-// removed (Neo-PostOffice).
+// removed (Hawthorn).
 void Var::Rebuild (void)
 {
 	Count = 0;

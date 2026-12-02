@@ -1,5 +1,5 @@
 //===============================================================================
-// sendpipe (Neo-PostOffice)
+// sendpipe (Hawthorn)
 // -------------------------
 // Delivers an outgoing message by handing it to a program: the system's
 // MTA (/usr/sbin/sendmail, as Postfix, Exim, OpenSMTPD and msmtp-mta
@@ -112,14 +112,14 @@ static void close_from (int lowfd)
 
 // Where the message is kept for the program to read: memory (memfd) on
 // Linux, FreeBSD and NetBSD; on the other BSDs a private file in
-// ~/.postoffice that is removed as soon as it is open.
+// ~/.hawthorn that is removed as soon as it is open.
 static int open_message_store (void)
 {
 #ifdef MFD_CLOEXEC
-	int fd = memfd_create ("neo-postoffice-message", MFD_CLOEXEC);
+	int fd = memfd_create ("hawthorn-message", MFD_CLOEXEC);
 	if (fd >= 0 || errno != ENOSYS) return fd;
 #endif
-	std::string tmpl = std::string (getenv ("HOME") ? getenv ("HOME") : "/tmp") + "/.postoffice/.send-XXXXXX";
+	std::string tmpl = std::string (getenv ("HOME") ? getenv ("HOME") : "/tmp") + "/.hawthorn/.send-XXXXXX";
 	int fd2 = mkstemp (&tmpl[0]);
 	if (fd2 < 0) return -1;
 	unlink (tmpl.c_str());

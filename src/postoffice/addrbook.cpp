@@ -1,5 +1,5 @@
 //===============================================================================
-// Neo-PostOffice: the address book (entries, matching, completion)
+// Hawthorn: the address book (entries, matching, completion)
 // -----------------------------------------------------------------
 // See addrbook.h. The window is in addrwin.cpp.
 //===============================================================================

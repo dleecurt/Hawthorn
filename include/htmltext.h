@@ -1,7 +1,7 @@
 #ifndef _HTMLTEXT_H
 #define _HTMLTEXT_H 1
 //===============================================================================
-// Neo-PostOffice: readable text from HTML mail
+// Hawthorn: readable text from HTML mail
 // ---------------------------------------------
 // For messages that have only an HTML version. Paragraphs, line breaks,
 // headings, lists, quotes (as "> "), preformatted text and tables are kept

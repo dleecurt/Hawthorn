@@ -15,7 +15,7 @@ step is tested and committed on its own.
 - **One TLS implementation.** libetpan reads and writes through a
   `NetStream` (a libetpan stream driver in `imap4handler.cpp`), so TLS,
   STARTTLS, the certificate checks (system CAs, the certificate store in
-  `~/.postoffice/certs` and an optional CA file,
+  `~/.hawthorn/certs` and an optional CA file,
   host name, TLS 1.2 or newer, no way to turn them off), timeouts and
   cancelling are the same as for POP3.
 - **Storage:** headers are fetched for the message list, a body when the
@@ -285,7 +285,7 @@ was changed.
 ## Not planned yet
 
 - `AUTHENTICATE` (SASL) and OAuth2 (`XOAUTH2`/`OAUTHBEARER`). libetpan
-  can do both, but Neo-PostOffice uses `LOGIN` only, so providers that
+  can do both, but Hawthorn uses `LOGIN` only, so providers that
   require OAuth2 (Microsoft 365, Gmail without an app password) do not
   work.
 

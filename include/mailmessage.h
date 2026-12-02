@@ -33,7 +33,7 @@
 #define ENVELOPE_HOSTS			6
 #define ENVELOPE_NEWSGROUPS		7
 #define ENVELOPE_GROUPS			7
-// Neo-PostOffice: message flags (as far as the mailbox keeps them; Maildir)
+// Hawthorn: message flags (as far as the mailbox keeps them; Maildir)
 #define ENVELOPE_I_FLAGS		8
 #define EFLAG_FLAGGED			0x01
 #define EFLAG_REPLIED			0x02
@@ -73,10 +73,10 @@ class MailMessage : public BTreeNode
 		WordList		*HeaderNames;
 		WordList		*HeaderValues;
 		MailEnvelope	*Envelope;
-		// Neo-PostOffice: when set, ProcessMessage copies the raw message
+		// Hawthorn: when set, ProcessMessage copies the raw message
 		// here (used to move a message into a Maildir).
 		std::string		*CaptureRaw;
-		// Neo-PostOffice: file at the start of its folder, not the end (an
+		// Hawthorn: file at the start of its folder, not the end (an
 		// older message fetched after newer ones). Not stored.
 		bool			 AtFront;
 		

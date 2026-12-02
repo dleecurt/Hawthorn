@@ -1,5 +1,5 @@
-# Neo-PostOffice: release tarballs.
-# Pushing a tag v1.2.3 makes neo-postoffice-1.2.3.tar.gz (the source as
+# Hawthorn: release tarballs.
+# Pushing a tag v1.2.3 makes hawthorn-1.2.3.tar.gz (the source as
 # tagged, from git archive), checks that it builds and starts, and attaches
 # it with its SHA-256 checksum to a draft GitHub Release. Publish the draft
 # on GitHub when it looks right.
@@ -43,21 +43,21 @@ jobs:
       - name: Make the tarball
         run: |
           v=${{ steps.version.outputs.version }}
-          git archive --format=tar.gz --prefix="neo-postoffice-$v/" \
-            -o "neo-postoffice-$v.tar.gz" "$GITHUB_REF_NAME"
-          sha256sum "neo-postoffice-$v.tar.gz" > "neo-postoffice-$v.tar.gz.sha256"
-          cat "neo-postoffice-$v.tar.gz.sha256"
+          git archive --format=tar.gz --prefix="hawthorn-$v/" \
+            -o "hawthorn-$v.tar.gz" "$GITHUB_REF_NAME"
+          sha256sum "hawthorn-$v.tar.gz" > "hawthorn-$v.tar.gz.sha256"
+          cat "hawthorn-$v.tar.gz.sha256"
       - name: Build and start the tarball
         run: |
           v=${{ steps.version.outputs.version }}
-          mkdir /tmp/t && tar -xzf "neo-postoffice-$v.tar.gz" -C /tmp/t
-          cd "/tmp/t/neo-postoffice-$v"
+          mkdir /tmp/t && tar -xzf "hawthorn-$v.tar.gz" -C /tmp/t
+          cd "/tmp/t/hawthorn-$v"
           cmake -S . -B build -DWITH_LIBETPAN=ON -DWITH_POSTGRESQL=ON
           cmake --build build -j"$(nproc)"
-          ./build/postoffice --version | grep -F "$v"
+          ./build/hawthorn --version | grep -F "$v"
           export HOME="$(mktemp -d)"
           set +e
-          timeout 15 xvfb-run -a ./build/postoffice
+          timeout 15 xvfb-run -a ./build/hawthorn
           rc=$?
           set -e
           test "$rc" -eq 124
@@ -67,20 +67,20 @@ jobs:
         run: |
           v=${{ steps.version.outputs.version }}
           cat > notes.md <<NOTES
-          Neo-PostOffice $v. See the Versions section of README.md for what changed.
+          Hawthorn $v. See the Versions section of README.md for what changed.
 
           Build with:
 
-              tar -xzf neo-postoffice-$v.tar.gz
-              cd neo-postoffice-$v
+              tar -xzf hawthorn-$v.tar.gz
+              cd hawthorn-$v
               cmake -S . -B build
               cmake --build build -j\$(nproc)
               sudo cmake --install build
 
           Uninstall with \`sudo cmake --build build --target uninstall\` from the same build directory.
 
-          Check the download with \`sha256sum -c neo-postoffice-$v.tar.gz.sha256\`.
+          Check the download with \`sha256sum -c hawthorn-$v.tar.gz.sha256\`.
           NOTES
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
-            --title "Neo-PostOffice $v" --notes-file notes.md \
-            "neo-postoffice-$v.tar.gz" "neo-postoffice-$v.tar.gz.sha256"
+            --title "Hawthorn $v" --notes-file notes.md \
+            "hawthorn-$v.tar.gz" "hawthorn-$v.tar.gz.sha256"

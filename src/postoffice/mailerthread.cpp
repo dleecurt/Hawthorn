@@ -234,7 +234,7 @@ void *MailerThread::MailerMain (void *_box)
 		else 
 		{
 			++idlecount;
-			// Neo-PostOffice: a handler waiting for its server (IMAP IDLE)
+			// Hawthorn: a handler waiting for its server (IMAP IDLE)
 			// looks for news about three times a second.
 			if (idlecount % 20 == 0)
 			{

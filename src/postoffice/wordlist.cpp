@@ -229,7 +229,7 @@ void WordList::MakeGeneric (const char *theLine, char Seperator, char Escape)
 		while (theLine[SourcePosition] != 0)
 		{
 			// The word runs to the first separator that is not escaped
-			// (Neo-PostOffice: the original tested *tmp-1 instead of
+			// (Hawthorn: the original tested *tmp-1 instead of
 			// *(tmp-1), so an escaped separator cut the word short).
 			if ((tmp = strchr (theLine+SourcePosition, Seperator)))
 			{
@@ -634,7 +634,7 @@ void WordList::SetInt (int theNumber, int I)
 
 char *WordList::Gather (int Start, char *Buffer, int maxlen)
 {
-	// maxlen is the size of Buffer (Neo-PostOffice: the original could
+	// maxlen is the size of Buffer (Hawthorn: the original could
 	// write past it, and wrote to a NULL Buffer).
 	if (!Buffer || maxlen <= 0) return Buffer;
 	size_t used = 0, room = (size_t) maxlen - 1;

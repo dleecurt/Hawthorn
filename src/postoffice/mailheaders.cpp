@@ -1,5 +1,5 @@
 //===============================================================================
-// Neo-PostOffice: helpers for reading e-mail header fields
+// Hawthorn: helpers for reading e-mail header fields
 // (see include/mailheaders.h). GNU LGPL like PostOffice itself.
 //===============================================================================
 

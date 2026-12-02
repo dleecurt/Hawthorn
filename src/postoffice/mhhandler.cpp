@@ -1,5 +1,5 @@
 //===============================================================================
-// MHHandler (Neo-PostOffice)
+// MHHandler (Hawthorn)
 // --------------------------
 // A mailbox that reads MH folders as nmh keeps them:
 //
@@ -459,7 +459,7 @@ bool MHHandler::Store (const std::string &folder, const std::string &raw, const 
 	static std::atomic<unsigned> counter (0);
 	Profile p = ReadProfile();
 	std::string dir = Root() + "/" + folder;
-	std::string tmp = dir + "/#neo-postoffice." + std::to_string (getpid()) + "." + std::to_string (++counter);
+	std::string tmp = dir + "/#hawthorn." + std::to_string (getpid()) + "." + std::to_string (++counter);
 	if (!WriteFile (tmp, raw, err)) return false;
 
 	int n = NextNumber (dir);

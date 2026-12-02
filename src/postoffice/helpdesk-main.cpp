@@ -3,6 +3,7 @@
 #include <signal.h>
 #include "mailheaders.h"
 #include "htmltext.h"
+#include "migrate.h"
 #include "window_icon.h"
 #include "version.h"
 #include <FL/Fl_PNG_Image.H>
@@ -76,7 +77,7 @@ extern void			 mdi_title (const char *);
 extern Fl_View		*mdi_views[8];
 
 // The shown message's From, Subject, Reply-To (or From), To and CC, with
-// encoded words decoded (Neo-PostOffice), for Reply, Reply All and Forward.
+// encoded words decoded (Hawthorn), for Reply, Reply All and Forward.
 std::string			 currentfrom[8];
 char				 currentlabel[8][256];
 std::string			 currentsubject[8];
@@ -136,7 +137,7 @@ void clear_folder_index (void);
 void update_tree_counts (void);
 
 // Breaks lines longer than width at spaces, so that a long error message
-// fits in its dialog (Neo-PostOffice).
+// fits in its dialog (Hawthorn).
 std::string wrap_text (const char *text, size_t width)
 {
 	std::string out;
@@ -241,7 +242,7 @@ void cb_hdrpart (Fl_Menu_ */*w*/, void */*b*/)
 //===============================================================================
 
 //===============================================================================
-// Neo-PostOffice: moving and flagging messages (Maildir mailboxes)
+// Hawthorn: moving and flagging messages (Maildir mailboxes)
 //===============================================================================
 
 bool tree_folder_at_pointer (MailBox *&box, const char *&folder);
@@ -546,7 +547,7 @@ void cb_delete (Fl_Button */*w*/, void */*d*/)
 // CALLBACK		cb_refilter
 // SENDER		Message -> Refilter
 // SYNOPSIS		sorts the shown mailbox's messages into its folders again
-//				with the folders' filters (Neo-PostOffice), on the
+//				with the folders' filters (Hawthorn), on the
 //				mailbox's own thread (MailBox::Refilter)
 //===============================================================================
 
@@ -564,7 +565,7 @@ void cb_refilter (Fl_Menu_ */*w*/, void */*d*/)
 // CALLBACK		cb_select_all
 // SENDER		Edit -> Select All (Alt+A), Ctrl+A in the main window
 // SYNOPSIS		Selects every message in the message list, also those in
-//				closed threads, for Move, Delete or Mark (Neo-PostOffice;
+//				closed threads, for Move, Delete or Mark (Hawthorn;
 //				an empty stub in 0.7.3).
 //===============================================================================
 
@@ -576,7 +577,7 @@ void cb_select_all (Fl_Menu_ */*w*/, void */*d*/)
 
 // Ctrl+A in the main window selects all messages too, unless a text field
 // has the focus (where it keeps its own meaning).
-// Edit menu (Neo-PostOffice). Cut and Paste work on the text field you are
+// Edit menu (Hawthorn). Cut and Paste work on the text field you are
 // typing in; Copy also copies the text selected in the message view.
 // Copy and Cut go to the clipboard, Paste takes the clipboard.
 
@@ -691,7 +692,7 @@ void cb_menu_untear (Fl_Widget */*w*/, void */*d*/)
 	mi_view_menuwin->clear ();
 }
 
-// View -> Toolbar in Own Window / Folder List in Own Window (Neo-PostOffice):
+// View -> Toolbar in Own Window / Folder List in Own Window (Hawthorn):
 // the same as clicking a tear-off handle, or closing the torn-off window.
 void cb_view_menuwin (Fl_Menu_ */*m*/, void */*d*/)
 {
@@ -843,7 +844,7 @@ static void drop_unsupported_mailboxes (void)
 		if (strcasecmp (proto, "nntp") != 0) continue;
 		news.push_back (names->Get (i));
 		std::string dir = B->Get_char ("prefix");
-		if (dir.empty ()) dir = std::string (getenv ("HOME") ? getenv ("HOME") : "~") + "/.postoffice/" + names->Get (i) + ".box";
+		if (dir.empty ()) dir = std::string (getenv ("HOME") ? getenv ("HOME") : "~") + "/.hawthorn/" + names->Get (i) + ".box";
 		newsdir.push_back (dir);
 	}
 	delete names;
@@ -882,7 +883,7 @@ ITCPipe *PIPE;
 int __ARGC;
 char **__ARGV;
 
-// The program's icon (data/neo-postoffice.svg) for every window, so window
+// The program's icon (data/hawthorn.svg) for every window, so window
 // managers and task bars show it (0.9.5).
 static void set_window_icons (void)
 {
@@ -897,7 +898,7 @@ static void set_window_icons (void)
 	}
 	if (n) Fl_Window::default_icons (icons, n);		// copies them
 	for (int k = 0; k < n; ++k) delete icons[k];
-	Fl_Window::default_xclass ("postoffice");
+	Fl_Window::default_xclass ("hawthorn");
 }
 
 int main (int argc, char *argv[])
@@ -920,13 +921,13 @@ int main (int argc, char *argv[])
 	{
 		if (strcmp (argv[a], "--version") == 0 || strcmp (argv[a], "-V") == 0)
 		{
-			printf ("Neo-PostOffice %s\n", __RELEASE);
+			printf ("Hawthorn %s\n", __RELEASE);
 			return 0;
 		}
 		if (strcmp (argv[a], "--help") == 0 || strcmp (argv[a], "-h") == 0)
 		{
 			printf ("Usage: %s [options]\n\n"
-					"Neo-PostOffice %s, an X11 mail client.\n\n"
+					"Hawthorn %s, an X11 mail client.\n\n"
 					"  -h, --help         show this help and exit\n"
 					"  -V, --version      show the version and exit\n\n"
 					"FLTK's standard options also work, among them:\n"
@@ -934,7 +935,7 @@ int main (int argc, char *argv[])
 					"  -geometry WxH+X+Y  size and place of the main window\n"
 					"  -name name         the window class name\n"
 					"  -scheme name       FLTK look: none, plastic, gtk+, gleam, oxy\n\n"
-					"Settings are kept in ~/.postoffice/resource.rc. See postoffice(1).\n",
+					"Settings are kept in ~/.hawthorn/resource.rc. See hawthorn(1).\n",
 					argv[0], __RELEASE);
 			return 0;
 		}
@@ -956,7 +957,26 @@ int main (int argc, char *argv[])
 
 	spl->position ((flw-spl->w())/2,(flh-spl->h())/2);
 
-	snprintf (buf, sizeof (buf), "%s/.postoffice", getenv ("HOME"));
+	// Settings from before the rename (~/.postoffice) move to ~/.hawthorn.
+	{
+		std::string note;
+		MigrateResult m = migrate_settings_dir (note);
+		if (!note.empty ())
+		{
+			std::string one = note;	// one line for the terminal
+			for (size_t at; (at = one.find ("\n\n")) != std::string::npos; ) one.replace (at, 2, " ");
+			for (char &c : one) if (c == '\n') c = ' ';
+			fprintf (stderr, "hawthorn: %s\n", one.c_str ());
+		}
+		if (m == MIGRATE_FAILED)
+		{
+			fl_alert ("%s", note.c_str ());
+			return 1;
+		}
+		if (m != MIGRATE_NOTHING) fl_message ("%s", note.c_str ());
+	}
+
+	snprintf (buf, sizeof (buf), "%s/.hawthorn", getenv ("HOME"));
 	if (stat (buf, &mystat)!=0)
 	{
 		mkdir (buf, 0700);
@@ -964,7 +984,7 @@ int main (int argc, char *argv[])
 	}
 	else
 	{
-		snprintf (buf, sizeof (buf), "%s/.postoffice/resource.rc", getenv ("HOME"));
+		snprintf (buf, sizeof (buf), "%s/.hawthorn/resource.rc", getenv ("HOME"));
 		if (stat (buf, &mystat)!=0)
 		{
 			start_wizard();
@@ -976,7 +996,7 @@ int main (int argc, char *argv[])
 	sl_splash->label ("Loading preferences");
 	Fl::wait(0.01); Fl::flush(); Fl::wait(0.01);
 
-	snprintf (buf, sizeof (buf), "%s/.postoffice/resource.rc", getenv ("HOME"));
+	snprintf (buf, sizeof (buf), "%s/.hawthorn/resource.rc", getenv ("HOME"));
 	PREFERENCES.Load (buf);
 	_USELOCALE = atoi (PREFERENCES.Get_char_tree ("postoffice/international/uselocale"));
 	_LANGUAGE = PREFERENCES.Get_char_tree ("postoffice/international/language");
@@ -1124,7 +1144,7 @@ int main (int argc, char *argv[])
 		if ((PIPE->Queue() > 2) && (wait_time > 0.02)) wait_time = 0.6 * wait_time;
 		if ((PIPE->Queue() < 1) && (wait_time < 0.7)) wait_time = 1.2 * wait_time;
 		if (wait_time < 0.02) wait_time = 0.02;
-		// Neo-PostOffice: handle everything that is waiting (up to a limit, so
+		// Hawthorn: handle everything that is waiting (up to a limit, so
 		// the window stays responsive), not one message per pass: a mailbox
 		// that brings in thousands of messages posts one notice for each.
 		bool counts_changed = false;
@@ -1446,7 +1466,7 @@ void cb_selectmessage (Fl_Widget */*w*/, void */*v*/)
 
 void addheader (const char *headername, const char *headervalue)
 {
-	// Neo-PostOffice: shown decoded (RFC 2047 encoded words) as UTF-8.
+	// Hawthorn: shown decoded (RFC 2047 encoded words) as UTF-8.
 	std::string value = mailheaders::Decode (headervalue ? headervalue : "");
 	mdi_views[mdi_current]->add_header ((char *) headername, value.c_str());
 }
@@ -1610,7 +1630,7 @@ void displaymessage (MailMessage *M)
 	std::vector<int> inline_attachments;
 
 	// A message with only an HTML version is shown as text made from the
-	// HTML (Neo-PostOffice); the HTML part keeps its line to open it in a
+	// HTML (Hawthorn); the HTML part keeps its line to open it in a
 	// browser. With a text/plain version, that is shown as before.
 	int html_body = -1;
 	{
@@ -1662,7 +1682,7 @@ void displaymessage (MailMessage *M)
 			{
 				if ((P->FileName && *P->FileName) || ik == html_body) inline_attachments.push_back (ik);
 				// Undo the transfer encoding and convert the charset to UTF-8
-				// (Neo-PostOffice: 0.7 showed the stored text as it was, so
+				// (Hawthorn: 0.7 showed the stored text as it was, so
 				// quoted-printable showed =20 and 8-bit text showed ?).
 				std::string ptype = P->ContentType ? P->ContentType : "";
 				std::string decoded = mailheaders::DecodeBody (std::string (P->Contents, P->ContentSize), mailheaders::Param (ptype, "x-neo-cte"));
@@ -2063,7 +2083,7 @@ void update_status (void)
 	bt_status->redraw();
 }
 
-// Adds the addresses in a To/Cc/Bcc value to list (Neo-PostOffice: the
+// Adds the addresses in a To/Cc/Bcc value to list (Hawthorn: the
 // original treated an apostrophe as a quote, so "Pat O'Neil <p@x>, b@y"
 // became one broken address). Commas inside double quotes, <...> and
 // (comments) do not separate; "Name <addr>" gives addr; groups
@@ -2163,7 +2183,7 @@ void cb_quit (Fl_Window */*b*/, void */*v*/)
 	Fl::flush(); Fl::wait (0.1); Fl::flush(); Fl::wait (0.1);
 
 	// Saved safely (a temp file renamed over the old one), so no separate
-	// backup is needed (Neo-PostOffice).
+	// backup is needed (Hawthorn).
 	prefs_autosave_stop ();
 	prefs_save_now ();
 

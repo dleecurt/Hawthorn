@@ -128,7 +128,7 @@ rclError EditorEngine::LoadFrom(const char *buffer)
 	if((Cursor.Row >= LineCount-1) || (!CharCount))	// inserting at EOF
 		aslast = TRUE;
 	left.ChopAt((int)Cursor.Column,&right);	// split current line, insert text
-	// Neo-PostOffice: the pasted lines go in order from the cursor's line
+	// Hawthorn: the pasted lines go in order from the cursor's line
 	// (each new line at the next index; this put them one line too far
 	// down), and the rest of the split line is joined to the last pasted
 	// line unless that ends with a line break.
@@ -181,7 +181,7 @@ rclError EditorEngine::SaveTo(char *buffer)
 	char softbuffer[10];
 	LastResult = NOERROR;
 
-	// Neo-PostOffice: an empty editor gives an empty string, not an
+	// Hawthorn: an empty editor gives an empty string, not an
 	// untouched buffer (the caller then read past its end).
 	if(buffer) buffer[0] = '\0';
 	if(CharCount && buffer)

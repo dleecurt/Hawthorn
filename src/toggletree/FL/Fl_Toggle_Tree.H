@@ -39,8 +39,8 @@ enum Fl_ToggleState {
   FL_TOGGLE_OPENED = 4,
   FL_TOGGLE_CLOSED = 8,
   FL_TOGGLE_HIT = 16,
-  FL_TOGGLE_DROP = 32,   // Neo-PostOffice: a node was dragged and released
-  FL_TOGGLE_CONTEXT = 64 // Neo-PostOffice: right-click; see context_node()
+  FL_TOGGLE_DROP = 32,   // Hawthorn: a node was dragged and released
+  FL_TOGGLE_CONTEXT = 64 // Hawthorn: right-click; see context_node()
 };
 
 class Fl_Input;
@@ -63,7 +63,7 @@ public:
   virtual int handle(int event);
 
   /**
-   * Neo-PostOffice: drag and drop. When enabled, pressing on a node and
+   * Hawthorn: drag and drop. When enabled, pressing on a node and
    * moving the mouse more than a few pixels starts a drag; releasing calls
    * the callback with state() == FL_TOGGLE_DROP and drag_node() set. The
    * callback finds the drop target from Fl::event_x()/event_y().
@@ -74,7 +74,7 @@ public:
   Fl_Toggle_Node* context_node(void) { return context_node_; }
 
   /**
-   * Neo-PostOffice: keyboard navigation. When enabled, a click gives the
+   * Hawthorn: keyboard navigation. When enabled, a click gives the
    * tree the keyboard focus; Up/Down, Page Up/Down and Home/End move the
    * selection (scrolling it into view), Right opens and Left closes a
    * branch (Left on a closed or leaf node goes to its parent). The
@@ -325,7 +325,7 @@ public:
   /**
    * Unselects all selected items.
    */
-  /** Neo-PostOffice: selects only n and makes it selected(). */
+  /** Hawthorn: selects only n and makes it selected(). */
   void select_only(Fl_Toggle_Node* n) {
     select_range(n, n, 0);
     current_ = n;
@@ -336,7 +336,7 @@ public:
     select_range(0, 0, 0);
   }
 
-  /** Neo-PostOffice: selects every line, also those inside closed
+  /** Hawthorn: selects every line, also those inside closed
       threads; none is the single selected() one. */
   void select_all(void) {
     Fl_Toggle_Node *t = (Fl_Toggle_Node *) first_;

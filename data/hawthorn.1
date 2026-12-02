@@ -1,16 +1,17 @@
-.\" Neo-PostOffice manual page. LGPL-2.1, like the program.
-.TH POSTOFFICE 1 "@PO_MAN_DATE@" "Neo-PostOffice @PROJECT_VERSION@" "User Commands"
+.\" Hawthorn manual page. LGPL-2.1, like the program.
+.TH HAWTHORN 1 "@PO_MAN_DATE@" "Hawthorn @PROJECT_VERSION@" "User Commands"
 .SH NAME
-postoffice \- Neo-PostOffice, an X11 mail client
+hawthorn \- an X11 mail client
 .SH SYNOPSIS
-.B postoffice
+.B hawthorn
 .RB [ \-h | \-\-help ]
 .RB [ \-V | \-\-version ]
 .RI [ "FLTK options" ]
 .SH DESCRIPTION
-.B Neo-PostOffice
+.B Hawthorn
 is a graphical e-mail client for X11, built with FLTK.
-It is the modernized continuation of Pim van Riezen's PostOffice 0.7.3.
+It is the modernized continuation of Pim van Riezen's PostOffice 0.7.3,
+and was called Neo-PostOffice before 1.0.
 .PP
 It reads mail from
 .B POP3
@@ -59,7 +60,7 @@ The FLTK look:
 .BR none ", " plastic ", " gtk+ ", " gleam " or " oxy .
 .SH FILES
 .TP
-.I ~/.postoffice/resource.rc
+.I ~/.hawthorn/resource.rc
 All settings: identities, mailboxes, folders and filters, the address
 book, window layout.
 Readable only by you, since it holds passwords.
@@ -67,13 +68,13 @@ It is saved a moment after anything changes, through
 .I resource.rc.tmp
 and a rename, so it is never left half written.
 .TP
-.I ~/.postoffice/*.box/
+.I ~/.hawthorn/*.box/
 The local copy of each mailbox (messages, index, read state).
 .TP
-.I ~/.postoffice/certs/
+.I ~/.hawthorn/certs/
 Server certificates you chose to trust, one PEM file each.
 .TP
-.I ~/.postoffice/tmp/
+.I ~/.hawthorn/tmp/
 Attachments opened from messages; emptied when the program starts and
 quits.
 .TP
@@ -83,7 +84,7 @@ Read for MH mailboxes without a directory of their own.
 .TP
 .B HOME
 Where
-.I .postoffice
+.I .hawthorn
 is kept.
 .TP
 .B MH
@@ -98,6 +99,22 @@ The X display, when
 .B \-display
 is not given.
 .SH NOTES
+Before 1.0 the program was called Neo-PostOffice, ran as
+.BR postoffice ,
+and kept its settings in
+.IR ~/.postoffice .
+The first time
+.B hawthorn
+starts, that folder is renamed to
+.I ~/.hawthorn
+(with the paths in the settings updated), and
+.I ~/.postoffice
+is left as a link to it.
+A
+.B postoffice
+command is still installed as a link to
+.BR hawthorn .
+.PP
 Usenet (NNTP) news was removed in 0.8.1 and the SQL mailbox in 0.9.4;
 mailboxes of those kinds are removed from the settings, with a notice,
 when a newer version first starts.
@@ -108,12 +125,12 @@ installed with the program (in
 .IR @PO_FULL_DOCDIR@/ ).
 .SH BUGS
 Report them at
-.I https://github.com/dleecurt/Neo-Postoffice/issues
+.I https://github.com/dleecurt/Hawthorn/issues
 or with Info \(-> Build Configuration \(-> Bug Report, which fills in the
 version details.
 .SH AUTHORS
 PostOffice was written by Pim van Riezen.
-Neo-PostOffice is maintained by dleecurt.
+Hawthorn is maintained by dleecurt.
 .SH SEE ALSO
 .BR lpr (1),
 .BR mh-profile (5),

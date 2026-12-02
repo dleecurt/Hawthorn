@@ -66,7 +66,7 @@ void MBoxHandler::CloseConnection (void)
 }
 
 // Messages are read whole during the check, so the window never asks for a
-// body. Neo-PostOffice uses it to read a message again from its mbox file
+// body. Hawthorn uses it to read a message again from its mbox file
 // (to copy it into a Maildir exactly).
 void MBoxHandler::GetBody (char *msgid)
 {

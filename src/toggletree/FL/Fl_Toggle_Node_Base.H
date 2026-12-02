@@ -7,7 +7,7 @@ class Fl_Toggle_Node_Base {
 
 public:
 
-  // Nodes are deleted through Fl_Toggle_Node_Base pointers (Neo-PostOffice fix).
+  // Nodes are deleted through Fl_Toggle_Node_Base pointers (Hawthorn fix).
   virtual ~Fl_Toggle_Node_Base () {}
   Fl_Toggle_Node_Base () {
     prev_ = 0;
@@ -18,7 +18,7 @@ public:
     opened_ = 0;
   }
 
-  // Neo-PostOffice: read access for keeping the open state across rebuilds.
+  // Hawthorn: read access for keeping the open state across rebuilds.
   int is_open (void) const { return opened_; }
   Fl_Toggle_Node_Base* next_node (void) const { return next_; }
 

@@ -1,11 +1,11 @@
--- Tables for Neo-PostOffice's PostgreSQL mail storage
+-- Tables for Hawthorn's PostgreSQL mail storage
 -- ("Store mail in: PostgreSQL database" in a mailbox's settings).
 --
--- PostOffice creates these itself the first time a mailbox uses them, if
+-- Hawthorn creates these itself the first time a mailbox uses them, if
 -- the database user may create tables. Run this file instead when a
 -- database administrator sets the database up in advance:
 --
---   psql -d postoffice -f docs/postgresql-storage.sql
+--   psql -d hawthorn -f docs/postgresql-storage.sql
 --
 -- Rows belong to the database user that wrote them (owner), so several
 -- people can share one database.

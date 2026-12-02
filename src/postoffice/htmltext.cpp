@@ -1,5 +1,5 @@
 //===============================================================================
-// Neo-PostOffice: readable text from HTML mail (see htmltext.h)
+// Hawthorn: readable text from HTML mail (see htmltext.h)
 //===============================================================================
 
 #include <ctype.h>

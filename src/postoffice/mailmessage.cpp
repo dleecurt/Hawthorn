@@ -55,7 +55,7 @@ MailPart::~MailPart (void)
 }
 
 // The stored content type of a part: its type, plus "; x-neo-cte=..."
-// when it is base64 or quoted-printable (Neo-PostOffice).
+// when it is base64 or quoted-printable (Hawthorn).
 // And "; x-neo-mp=..." when it was inside multiparts (0.9.4): the chain of
 // multiparts around it, for rebuilding a copy with the same nesting.
 static std::string part_type (const std::string &type, const std::string &encoding, const std::string &chain = "")
@@ -372,7 +372,7 @@ void MailMessage::ProcessHeaders (char *Hdr)
 
 	if (strlen (Header ("Newsgroups"))) Envelope->Set (ENVELOPE_NEWSGROUPS, Header ("Newsgroups"));
 	Envelope->Set (ENVELOPE_DATE, Header ("Date"));
-	// Neo-PostOffice: names and subjects are shown decoded (RFC 2047) as UTF-8.
+	// Hawthorn: names and subjects are shown decoded (RFC 2047) as UTF-8.
 	std::string from_decoded = mailheaders::Decode (Header ("From"));
 	std::vector<char> from_copy (from_decoded.begin(), from_decoded.end());
 	from_copy.push_back (0);
@@ -419,7 +419,7 @@ void MailMessage::ProcessBody (char *body)
 	if (ct0 != std::string::npos) ctype.erase (0, ct0);
 
 	// Any multipart type (mixed, alternative, related, signed, report...)
-	// is split at its boundary lines (Neo-PostOffice; 0.7 handled mixed and
+	// is split at its boundary lines (Hawthorn; 0.7 handled mixed and
 	// alternative only, and found the boundary anywhere in the text).
 	if (strncasecmp (ctype.c_str(), "multipart/", 10) == 0)
 	{

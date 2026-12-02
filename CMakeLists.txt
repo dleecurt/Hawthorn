@@ -1,14 +1,18 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(NeoPostOffice
+project(Hawthorn
   VERSION 0.9.5
   DESCRIPTION "X11 mail client, modernized from PostOffice 0.7.3"
   LANGUAGES C CXX)
 
 include(GNUInstallDirs)
-# Documentation goes in share/doc/neo-postoffice (GNUInstallDirs would name
-# it after the CMake project, NeoPostOffice).
-set(PO_DOCDIR "${CMAKE_INSTALL_DATAROOTDIR}/doc/neo-postoffice" CACHE PATH "Where README.md and docs/ are installed")
+# Documentation goes in share/doc/hawthorn.
+set(PO_DOCDIR "${CMAKE_INSTALL_DATAROOTDIR}/doc/hawthorn" CACHE PATH "Where README.md and docs/ are installed")
+# A build directory configured before the rename (1.0) still has the old
+# default cached; move it to the new one (a path chosen by hand is kept).
+if(PO_DOCDIR STREQUAL "${CMAKE_INSTALL_DATAROOTDIR}/doc/neo-postoffice")
+  set(PO_DOCDIR "${CMAKE_INSTALL_DATAROOTDIR}/doc/hawthorn" CACHE PATH "Where README.md and docs/ are installed" FORCE)
+endif()
 if(IS_ABSOLUTE "${PO_DOCDIR}")
   set(PO_FULL_DOCDIR "${PO_DOCDIR}")
 else()
@@ -222,7 +226,7 @@ add_library(rcledit STATIC
 target_link_libraries(rcledit PUBLIC rcl PRIVATE po_settings)
 
 # ---------------------------------------------------------------------------
-# PostOffice
+# Hawthorn (the sources keep their original folder, src/postoffice)
 # ---------------------------------------------------------------------------
 
 string(TIMESTAMP PO_BUILD_DATE "%Y%m%d")
@@ -236,7 +240,7 @@ configure_file(src/postoffice/version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated
 set(PO_GUI_SOURCES
   composer.cpp filereq.cpp filereq-main.cpp helpdesk.cpp helpdesk-main.cpp
   ht.cpp iconbrowser.cpp initexitthread.cpp listviewtree.cpp maccheck.cpp
-  mailboxtree.cpp attachments.cpp flowed.cpp redirect.cpp print.cpp search.cpp addrbook.cpp addrwin.cpp prefsave.cpp mdi.cpp prefpanel.cpp style.cpp)
+  mailboxtree.cpp attachments.cpp flowed.cpp redirect.cpp print.cpp search.cpp addrbook.cpp addrwin.cpp prefsave.cpp migrate.cpp mdi.cpp prefpanel.cpp style.cpp)
 
 set(PO_BACKEND_SOURCES
   base64.cpp btree.cpp buffer.cpp ccache.cpp checksum.cpp chop.cpp
@@ -253,24 +257,24 @@ set(PO_BACKEND_SOURCES
 list(TRANSFORM PO_GUI_SOURCES PREPEND src/postoffice/)
 list(TRANSFORM PO_BACKEND_SOURCES PREPEND src/postoffice/)
 
-add_executable(postoffice ${PO_GUI_SOURCES} ${PO_BACKEND_SOURCES})
-target_include_directories(postoffice PRIVATE
+add_executable(hawthorn ${PO_GUI_SOURCES} ${PO_BACKEND_SOURCES})
+target_include_directories(hawthorn PRIVATE
   include
   src/postoffice
   ${CMAKE_CURRENT_BINARY_DIR}/generated
   ${GDBM_INCLUDE_DIR})
-target_link_libraries(postoffice PRIVATE
+target_link_libraries(hawthorn PRIVATE
   po_settings toggletree rcledit
   ${GDBM_LIBRARY} OpenSSL::SSL OpenSSL::Crypto X11::X11 X11::Xext Threads::Threads ${CMAKE_DL_LIBS} m)
 if(PO_ICONV_LIBRARY)
-  target_link_libraries(postoffice PRIVATE ${PO_ICONV_LIBRARY})
+  target_link_libraries(hawthorn PRIVATE ${PO_ICONV_LIBRARY})
 endif()
 if(PO_POSTGRESQL)
-  target_include_directories(postoffice PRIVATE ${PQ_INCLUDE_DIR})
-  target_link_libraries(postoffice PRIVATE ${PQ_LIBRARY})
+  target_include_directories(hawthorn PRIVATE ${PQ_INCLUDE_DIR})
+  target_link_libraries(hawthorn PRIVATE ${PQ_LIBRARY})
 endif()
 if(PO_LIBETPAN)
-  target_link_libraries(postoffice PRIVATE PkgConfig::LIBETPAN)
+  target_link_libraries(hawthorn PRIVATE PkgConfig::LIBETPAN)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -279,22 +283,79 @@ endif()
 #   DESTDIR=/tmp/pkg cmake --install build
 # ---------------------------------------------------------------------------
 
-install(TARGETS postoffice RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS hawthorn RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# The program was called postoffice before 1.0: that name stays as a link to
+# hawthorn (and its man page to hawthorn's) for a while, for scripts, menus
+# and habits. The links are in the install manifest, so uninstall removes
+# them too.
+install(CODE "set(po_bindir \"${CMAKE_INSTALL_BINDIR}\")
+set(po_man1dir \"${CMAKE_INSTALL_MANDIR}/man1\")")
+install(CODE [[
+  foreach(link "${po_bindir}/postoffice|hawthorn"
+               "${po_man1dir}/postoffice.1|hawthorn.1")
+    string(REPLACE "|" ";" parts "${link}")
+    list(GET parts 0 path)
+    list(GET parts 1 target)
+    if(NOT IS_ABSOLUTE "${path}")
+      set(path "${CMAKE_INSTALL_PREFIX}/${path}")
+    endif()
+    set(dest "$ENV{DESTDIR}${path}")
+    message(STATUS "Installing: ${dest} -> ${target}")
+    get_filename_component(dir "${dest}" DIRECTORY)
+    file(MAKE_DIRECTORY "${dir}")
+    file(REMOVE "${dest}")
+    file(CREATE_LINK "${target}" "${dest}" SYMBOLIC)
+    list(APPEND CMAKE_INSTALL_MANIFEST_FILES "${path}")
+  endforeach()
+]])
 
 # The date in the man page is the build date (SOURCE_DATE_EPOCH is honoured
 # for reproducible builds).
 string(TIMESTAMP PO_MAN_DATE "%Y-%m-%d")
-configure_file(data/postoffice.1 ${CMAKE_CURRENT_BINARY_DIR}/postoffice.1 @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/postoffice.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+configure_file(data/hawthorn.1 ${CMAKE_CURRENT_BINARY_DIR}/hawthorn.1 @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/hawthorn.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 
-install(FILES data/neo-postoffice.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES data/neo-postoffice.svg
+install(FILES data/hawthorn.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/hawthorn.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 foreach(size 16 22 24 32 48 64 128 256)
-  install(FILES data/icons/neo-postoffice-${size}.png
+  install(FILES data/icons/hawthorn-${size}.png
           DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps
-          RENAME neo-postoffice.png)
+          RENAME hawthorn.png)
 endforeach()
+
+# Files a 0.9.5 install (Neo-PostOffice) put in the same prefix under the old
+# names: removed, so the menu does not show the program twice. (The old
+# bin/postoffice and postoffice.1 are replaced by the links above.)
+install(CODE "set(po_datadir \"${CMAKE_INSTALL_DATADIR}\")")
+install(CODE [[
+  if(IS_ABSOLUTE "${po_datadir}")
+    set(share "$ENV{DESTDIR}${po_datadir}")
+  else()
+    set(share "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/${po_datadir}")
+  endif()
+  set(old "${share}/applications/neo-postoffice.desktop"
+          "${share}/icons/hicolor/scalable/apps/neo-postoffice.svg")
+  foreach(size 16 22 24 32 48 64 128 256)
+    list(APPEND old "${share}/icons/hicolor/${size}x${size}/apps/neo-postoffice.png")
+  endforeach()
+  foreach(f README.md LICENSE imap.md maildir.md mh.md smtp.md postgresql-storage.sql)
+    list(APPEND old "${share}/doc/neo-postoffice/${f}")
+  endforeach()
+  foreach(f IN LISTS old)
+    if(EXISTS "${f}" OR IS_SYMLINK "${f}")
+      message(STATUS "Removing the 0.9.5 file ${f}")
+      file(REMOVE "${f}")
+    endif()
+  endforeach()
+  if(IS_DIRECTORY "${share}/doc/neo-postoffice")
+    file(GLOB left "${share}/doc/neo-postoffice/*")
+    if(NOT left)
+      file(REMOVE_RECURSE "${share}/doc/neo-postoffice")
+    endif()
+  endif()
+]])
 
 install(FILES README.md LICENSE DESTINATION ${PO_DOCDIR})
 install(DIRECTORY docs/ DESTINATION ${PO_DOCDIR})
@@ -307,7 +368,7 @@ configure_file(cmake/uninstall.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninst
 if(NOT TARGET uninstall)
   add_custom_target(uninstall
     COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake
-    COMMENT "Uninstalling Neo-PostOffice"
+    COMMENT "Uninstalling Hawthorn"
     VERBATIM)
 endif()
 

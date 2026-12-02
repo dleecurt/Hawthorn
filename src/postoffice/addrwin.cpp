@@ -1,5 +1,5 @@
 //===============================================================================
-// Neo-PostOffice: the Address Book window
+// Hawthorn: the Address Book window
 // ----------------------------------------
 // Opened from the Addr buttons (main toolbar, small toolbar, Mail Menu),
 // File -> Address Book, the book buttons beside To/CC/BCC in a composer,
