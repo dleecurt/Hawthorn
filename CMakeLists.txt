@@ -1,9 +1,15 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(Hawthorn
-  VERSION 0.9.5
+  VERSION 1.0.0
   DESCRIPTION "X11 mail client, modernized from PostOffice 0.7.3"
   LANGUAGES C CXX)
+
+# Pre-release label ("-rc1", ...), empty for a final release. The full
+# version (PO_VERSION, e.g. 1.0.0-rc1) is what the program, the man page and
+# the release tag (v1.0.0-rc1) show; CMake's own version stays numeric.
+set(PO_VERSION_SUFFIX "-rc1")
+set(PO_VERSION "${PROJECT_VERSION}${PO_VERSION_SUFFIX}")
 
 include(GNUInstallDirs)
 # Documentation goes in share/doc/hawthorn.

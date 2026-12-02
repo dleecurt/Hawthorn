@@ -1,5 +1,5 @@
 # Hawthorn: release tarballs.
-# Pushing a tag v1.2.3 makes hawthorn-1.2.3.tar.gz (the source as
+# Pushing a tag v1.2.3 (or v1.2.3-rc1) makes hawthorn-1.2.3.tar.gz (the source as
 # tagged, from git archive), checks that it builds and starts, and attaches
 # it with its SHA-256 checksum to a draft GitHub Release. Publish the draft
 # on GitHub when it looks right.
@@ -33,13 +33,17 @@ jobs:
           git config --global --add safe.directory "$PWD"
           tag="${GITHUB_REF_NAME}"
           version="${tag#v}"
-          project=$(sed -n '/^project(/,/)/s/^ *VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          number=$(sed -n '/^project(/,/)/s/^ *VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          suffix=$(sed -n 's/^set(PO_VERSION_SUFFIX "\(.*\)")/\1/p' CMakeLists.txt)
+          project="$number$suffix"
           echo "tag $tag, CMakeLists.txt $project"
           if [ "$version" != "$project" ]; then
             echo "::error::Tag $tag does not match VERSION $project in CMakeLists.txt"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          # 1.0.0-rc1 and the like are marked as pre-releases on GitHub
+          case "$version" in *-*) echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT" ;; esac
       - name: Make the tarball
         run: |
           v=${{ steps.version.outputs.version }}
@@ -81,6 +85,6 @@ jobs:
 
           Check the download with \`sha256sum -c hawthorn-$v.tar.gz.sha256\`.
           NOTES
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft ${{ steps.version.outputs.prerelease }} \
             --title "Hawthorn $v" --notes-file notes.md \
             "hawthorn-$v.tar.gz" "hawthorn-$v.tar.gz.sha256"

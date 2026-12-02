@@ -880,11 +880,16 @@ See the git history for details. In summary:
     entry and an icon (also the window icon); `--help` and `--version`;
     GitHub Actions builds on Debian, FreeBSD and NetBSD, and release
     tarballs made automatically from version tags.
-- **1.0.0**: the first release named Hawthorn (the rename, the move of
-  `~/.postoffice` to `~/.hawthorn` and a new icon come in the 1.0 release
-  candidate), after 0.9.x has been in daily use for a while without
-  serious bugs. Up to 0.9.5 the releases are Neo-PostOffice. From then on, 1.0.1 and so on for fixes, 1.1.0 for new
-  features.
+- **1.0.0**: the first release named Hawthorn (up to 0.9.5 the releases
+  are Neo-PostOffice), after the release candidates have been in daily
+  use for a while without serious bugs. From then on, 1.0.1 and so on
+  for fixes, 1.1.0 for new features.
+  - 1.0.0-rc1: renamed Hawthorn (program `hawthorn`, settings moved from
+    `~/.postoffice` to `~/.hawthorn` on first start, `postoffice` kept
+    as a link) with a new icon; the message list keeps its place after
+    Delete, Flag and Mark and shows the next message after a delete; IMAP
+    asks the server before reporting a message as gone. Feature freeze:
+    only bug fixes until 1.0.0.
 
 ## Reporting bugs
 
