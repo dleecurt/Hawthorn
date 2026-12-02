@@ -21,7 +21,7 @@
 //   sequences change.
 //
 // The shared part (checks, reading, flags) is in localmailhandler.cpp.
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "mailbox.h"

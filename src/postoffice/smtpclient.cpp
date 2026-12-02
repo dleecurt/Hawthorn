@@ -8,7 +8,7 @@
 // smtp.cpp, which spoke plain SMTP on port 25 only and could cut a
 // message short at a line holding a single dot.
 //
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "smtpclient.h"

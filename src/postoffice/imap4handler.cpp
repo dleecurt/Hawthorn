@@ -47,7 +47,7 @@
 // without, the UIDs are only all listed when the count says that some were
 // removed.
 //
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #ifdef PO_HAVE_LIBETPAN

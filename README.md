@@ -888,7 +888,8 @@ See the git history for details. In summary:
     `~/.postoffice` to `~/.hawthorn` on first start, `postoffice` kept
     as a link) with a new icon; the message list keeps its place after
     Delete, Flag and Mark and shows the next message after a delete; IMAP
-    asks the server before reporting a message as gone. Feature freeze:
+    asks the server before reporting a message as gone; the licence is
+    now the GNU GPL, version 3 or later (was LGPL 2.1). Feature freeze:
     only bug fixes until 1.0.0.
 
 ## Reporting bugs
@@ -935,7 +936,9 @@ Upgrading needs nothing from you:
 Hawthorn is based on PostOffice by **Pim van Riezen** (main development),
 with **Vadim Kogan** (special ops and architecture) and **Eric the
 Pezking** (IMAP4 and more), Mad Science Labs, Rotterdam, 1999–2000. The
-About box keeps their names.
+About box keeps their names. The text editor widget (Fl_Editor) is by
+**Robert Kesterson**, and the folder tree (Fl_Toggle_Tree) by **Maarten de Boer** and **James Dean
+Palmer** (the Flek development team).
 
 ## Known issues and ideas
 
@@ -948,18 +951,25 @@ Found while modernizing and left for later:
 
 ## License
 
-Hawthorn, like PostOffice, is licensed under the **GNU Lesser General Public License**
-(see `LICENSE`, LGPL 2.1). The bundled components keep their own
-licenses:
+From 1.0 Hawthorn is licensed under the **GNU General Public License,
+version 3 or (at your option) any later version** (see `LICENSE`). Up to
+0.9.5 (as Neo-PostOffice) it was under the GNU Lesser General Public
+License 2.1, like PostOffice; section 3 of that licence allows a copy to be
+put under the GPL instead, which is what 1.0 does. The notices in the
+source files say so; their author and copyright lines are unchanged.
+
+The bundled components keep their own licences, which allow them to be
+part of a GPL program:
 
 - **Fl_Toggle_Tree**: GNU Library General Public License (see
   `src/toggletree/README`).
-- **Fl_Editor / librcl**: this copy contains no license statement. See
-  `src/fl_editor/README.TXT` for the author's contact details.
+- **Fl_Editor / librcl**: the same licence as FLTK, the GNU Library
+  General Public License (see `src/fl_editor/README.TXT`).
 
-FLTK and GDBM are no longer bundled. Hawthorn links against the
-system FLTK (LGPL with exceptions) and GDBM (GPL). Distributed binaries
-that link GDBM are therefore covered by the GPL.
+Hawthorn links against the system FLTK (LGPL with exceptions), GDBM (GPL
+3 or later), OpenSSL (Apache 2.0, from OpenSSL 3), and optionally
+libetpan (BSD) and libpq (PostgreSQL licence), all of which can be
+combined with a GPL 3 program.
 
 Copyright (C) 1999–2000 Pim van Riezen / Mad Science Labs. Original
 copyright notices are kept in all source files.

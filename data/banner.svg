@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Hawthorn banner for the setup wizard and the splash screen
      (src/postoffice/icons/xbanner.xpm, made by data/make-icon-header.sh).
-     LGPL-2.1, like the program. -->
+     GPL-3.0-or-later, like the program. -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="239" height="301" viewBox="0 0 239 301">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">

@@ -3,7 +3,7 @@
 // ----------------------------
 // The defaults of the mailbox protocol interface (see mailhandler.h), and
 // the handler for mailboxes whose protocol is not available.
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "mailbox.h"

@@ -3,7 +3,7 @@
 // --------------------------
 // The CA certificates trusted by Hawthorn's own TLS connections on top
 // of the system's: one PEM file per certificate in ~/.hawthorn/certs,
-// named after its SHA-256 fingerprint. GNU LGPL like PostOffice itself.
+// named after its SHA-256 fingerprint. GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "certstore.h"

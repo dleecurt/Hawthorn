@@ -7143,7 +7143,8 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
+"later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -7185,7 +7186,8 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
+"later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -7214,7 +7216,8 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
+"later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -7257,7 +7260,8 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
+"later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -7318,7 +7322,8 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
+"later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -8704,8 +8709,8 @@ Fl_Window* make_aboot() {
           o->end();
         } // Fl_Group* o
         { Fl_Box* o = new Fl_Box(35, 175, 170, 65, "This program is in part sponsored by Vuurwerk Internet in Haarlem, The Nether"
-"lands. All code and the resulting binaries are subject to the GNU General Publ"
-"ic License.");
+"lands. All code and the resulting binaries are subject to the GNU GPL, version"
+" 3 or later.");
           o->box(FL_BORDER_FRAME);
           o->color(FL_FOREGROUND_COLOR);
           o->labelsize(10);

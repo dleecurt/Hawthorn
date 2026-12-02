@@ -1,6 +1,6 @@
 //===============================================================================
 // NetStream (Hawthorn): see netstream.h.
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "netstream.h"

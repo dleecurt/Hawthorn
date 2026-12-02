@@ -18,7 +18,7 @@
 //   file name too, and messages can be moved between folders (the file
 //   moves). A folder that disappears from disk is removed from the list.
 //
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "privatefile.h"

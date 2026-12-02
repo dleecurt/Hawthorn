@@ -16,7 +16,7 @@
 // The formats (maildirhandler.cpp, mhhandler.cpp) list the messages with
 // their flags as Maildir letters (S, F, R, P), and do the file changes.
 //
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "mailbox.h"

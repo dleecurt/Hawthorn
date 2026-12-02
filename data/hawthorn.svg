@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Hawthorn icon: an envelope with a hawthorn sprig (leaves, May blossom
-     and red haws). LGPL-2.1, like the program. -->
+     and red haws). GPL-3.0-or-later, like the program. -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256">
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">

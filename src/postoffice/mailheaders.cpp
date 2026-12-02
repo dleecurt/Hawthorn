@@ -1,6 +1,6 @@
 //===============================================================================
 // Hawthorn: helpers for reading e-mail header fields
-// (see include/mailheaders.h). GNU LGPL like PostOffice itself.
+// (see include/mailheaders.h). GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "mailheaders.h"

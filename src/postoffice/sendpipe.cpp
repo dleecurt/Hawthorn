@@ -15,7 +15,7 @@
 // /bin/sh before the mailbox is checked. Either program is stopped after
 // five minutes.
 //
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "sendpipe.h"

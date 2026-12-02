@@ -2840,7 +2840,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License}
+              label {This program is available under the GNU General Public License, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -2878,7 +2878,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License}
+              label {This program is available under the GNU General Public License, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -2904,7 +2904,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License}
+              label {This program is available under the GNU General Public License, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -2942,7 +2942,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License}
+              label {This program is available under the GNU General Public License, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -2986,7 +2986,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License}
+              label {This program is available under the GNU General Public License, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -3082,7 +3082,7 @@ Function {make_aboot()} {} {
           }
         }
         Fl_Box {} {
-          label {This program is in part sponsored by Vuurwerk Internet in Haarlem, The Netherlands. All code and the resulting binaries are subject to the GNU General Public License.}
+          label {This program is in part sponsored by Vuurwerk Internet in Haarlem, The Netherlands. All code and the resulting binaries are subject to the GNU GPL, version 3 or later.}
           xywh {35 175 170 65} box BORDER_FRAME color 0 labelsize 10 align 145
         }
       }

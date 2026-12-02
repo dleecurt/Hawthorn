@@ -20,7 +20,7 @@
 // - The password is the "pass" setting, or the first line printed by the
 //   "passcmd" setting (pass show ..., secret-tool lookup ...).
 //
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 //===============================================================================
 
 #include "mailbox.h"

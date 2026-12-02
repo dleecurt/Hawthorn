@@ -16,7 +16,7 @@
 // If the folder cannot be renamed, ~/.hawthorn is made a link to
 // ~/.postoffice instead and everything stays where it was.
 //
-// GNU LGPL like PostOffice itself.
+// GNU GPL version 3 or later, like the rest of Hawthorn.
 
 #include "migrate.h"
 
