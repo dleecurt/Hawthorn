@@ -8,6 +8,7 @@
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include "wordlist.h"
 #include "strdupp.h"
 
@@ -167,7 +168,6 @@ void freq_update (void)
 	DIR  			*D  = opendir (wd);
 	struct dirent	*DE;
 	struct stat		 stbuff;
-	char			 bf[512];
 
 	FREQ_UPDATE = 0;
 
@@ -179,8 +179,9 @@ void freq_update (void)
 
 		while ((DE = readdir (D))) // walk through the directory
 		{
-			snprintf (bf, sizeof (bf), "%s/%s", wd,DE->d_name);
-			if (stat (bf, &stbuff) == 0)
+			// Built as a string: a fixed buffer could cut a long path.
+			std::string path = std::string (wd) + "/" + DE->d_name;
+			if (stat (path.c_str (), &stbuff) == 0)
 			{
 				char *xn = strdupp (DE->d_name);
 				Garbage.Add_ (xn);

@@ -443,7 +443,7 @@ int MailView::GetNextMutation (void)
 	{
 		result = MFirst->AffectedRecord;
 		NX = MFirst->Next;
-		delete (NX);
+		delete (MFirst);	// (0.7.3 deleted NX here and kept using it)
 		MFirst = NX;
 		if (!MFirst) MLast = NULL;
 	}

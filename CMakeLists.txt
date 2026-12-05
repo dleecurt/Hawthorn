@@ -75,6 +75,12 @@ else()
   # without saying where they are. On Linux they are in the default places;
   # on the BSDs they are in /usr/local/lib, /usr/pkg/lib or /usr/X11R7/lib,
   # which the linker and the run-time loader must be told (0.9.5).
+  #
+  # The X11 folder comes first: on NetBSD, pkgsrc's FLTK uses the base
+  # system's Xft (/usr/X11R7/lib/libXft.so.3), not pkgsrc's libXft.so.2.
+  # (Its packages also mix the base and pkgsrc fontconfig and FreeType, so
+  # the linker warns that they "may conflict" whatever the order; that
+  # comes from pkgsrc, not from Hawthorn.)
   get_filename_component(_po_x11_libdir "${X11_X11_LIB}" DIRECTORY)
   get_filename_component(_po_fltk_libdir "${FLTK_CONFIG}" DIRECTORY)
   get_filename_component(_po_fltk_libdir "${_po_fltk_libdir}/../lib" ABSOLUTE)

@@ -536,7 +536,7 @@ StorageNode *GDBMStorage::Recover_ (const char *msgid)
 	int parts = 0;
 	for (;; ++parts)
 	{
-		char suffix[16];
+		char suffix[24];	// room for any int
 		snprintf (suffix, sizeof (suffix), ".%02i/dat", parts);
 		key = std::string (msgid) + suffix;
 		keydat.dptr = &key[0];
