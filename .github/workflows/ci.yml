@@ -1,10 +1,15 @@
 # Hawthorn: builds on every push and pull request.
-#   debian   Debian 13: a normal build with IMAP, one without libetpan, and a
-#            memory-checking build (ASan + UBSan); each starts the program
-#            under Xvfb, and the first also checks the install.
+#   linux    Debian 13: a normal build with IMAP, one without libetpan, and a
+#            memory-checking build (ASan + UBSan); Ubuntu 26.04 LTS: a normal
+#            build. Each starts the program under Xvfb, and the normal builds
+#            also check the install.
 #   freebsd  FreeBSD in a VM. Its fltk package is still 1.3, so FLTK 1.4 is
 #            built from source first.
 #   netbsd   NetBSD in a VM, with FLTK 1.4 from pkgsrc.
+#   openbsd  OpenBSD in a VM. Its fltk package is 1.3 too, so FLTK 1.4 is
+#            built from source first.
+# These are the officially supported systems; README.md's build
+# instructions for each follow these jobs.
 name: CI
 
 on:
@@ -21,10 +26,10 @@ permissions:
   contents: read
 
 jobs:
-  debian:
-    name: Debian 13 (${{ matrix.name }})
+  linux:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    container: debian:trixie
+    container: ${{ matrix.image }}
     env:
       # Start-up globals are never freed; that is not what this job looks for.
       ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
@@ -33,13 +38,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: release
+          - name: Debian 13 (release)
+            image: debian:trixie
             cmake: -DWITH_LIBETPAN=ON -DWITH_POSTGRESQL=ON
             install: true
-          - name: no libetpan
+          - name: Debian 13 (no libetpan)
+            image: debian:trixie
             cmake: -DWITH_LIBETPAN=OFF
             install: false
-          - name: ASan + UBSan
+          - name: Ubuntu 26.04 LTS (release)
+            image: ubuntu:26.04
+            cmake: -DWITH_LIBETPAN=ON -DWITH_POSTGRESQL=ON
+            install: true
+          - name: Debian 13 (ASan + UBSan)
+            image: debian:trixie
             cmake: >-
               -DWITH_LIBETPAN=ON -DCMAKE_BUILD_TYPE=Debug
               "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
@@ -172,6 +184,40 @@ jobs:
             # fontconfig and FreeType; the linker's "may conflict" notes about
             # that are pkgsrc's, not Hawthorn's)
             if grep -n "warning:" build.log | grep -v "may conflict with lib"; then echo "The build gave warnings"; exit 1; fi
+            ./build/hawthorn --version
+            DESTDIR="$PWD/stage" cmake --install build
+            DESTDIR="$PWD/stage" cmake --build build --target uninstall
+            test -z "$(find stage -type f)"
+
+  openbsd:
+    name: OpenBSD
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build in an OpenBSD VM
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          prepare: |
+            pkg_add -I cmake git gdbm libetpan libiconv png jpeg
+          run: |
+            set -e
+            uname -a
+            ls /usr/X11R6/include/X11/Xlib.h
+            # FLTK 1.4 (the fltk package is 1.3).
+            git clone --depth 1 --branch release-1.4.5 https://github.com/fltk/fltk.git /tmp/fltk
+            cmake -S /tmp/fltk -B /tmp/fltk/build -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_INSTALL_PREFIX=/usr/local/fltk14 -DFLTK_BACKEND_WAYLAND=OFF \
+              -DFLTK_BUILD_TEST=OFF -DFLTK_BUILD_EXAMPLES=OFF -DFLTK_BUILD_FLUID=OFF \
+              -DFLTK_BUILD_FLTK_OPTIONS=OFF -DFLTK_BUILD_GL=OFF
+            cmake --build /tmp/fltk/build -j"$(sysctl -n hw.ncpuonline)"
+            cmake --install /tmp/fltk/build
+            cmake -S . -B build -DWITH_LIBETPAN=ON -DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config \
+              "-DCMAKE_PREFIX_PATH=/usr/local;/usr/X11R6"
+            cmake --build build -j"$(sysctl -n hw.ncpuonline)" > build.log 2>&1 || { cat build.log; exit 1; }
+            cat build.log
+            # compiler and linker warnings fail the build
+            if grep -n "warning:" build.log; then echo "The build gave warnings"; exit 1; fi
             ./build/hawthorn --version
             DESTDIR="$PWD/stage" cmake --install build
             DESTDIR="$PWD/stage" cmake --build build --target uninstall
