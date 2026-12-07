@@ -1104,6 +1104,13 @@ See the git history for details. In summary:
     asks the server before reporting a message as gone; the licence is
     now the GNU GPL, version 3 or later (was LGPL 2.1). Feature freeze:
     only bug fixes until 1.0.0.
+  - 1.0.0-rc2: fixes found by building on every supported system: a
+    debug or error message could overrun its 1 KB buffer; a time was
+    printed with the wrong format where `time_t` is a `long long`
+    (OpenBSD); the file requester could cut off long paths; plus fixes
+    for compiler warnings. Ubuntu 26.04 LTS and OpenBSD 8.0 are
+    now built by CI, and the README has build and install instructions
+    for each supported system and a guide for other Linux distributions.
 
 ## Reporting bugs
 
