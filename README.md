@@ -40,19 +40,234 @@ Hawthorn runs on Linux and the BSDs. The code for other systems
 - An address book with full names, Add Sender, and addresses completed
   while you type
 
-## Building
+## Building and installing
 
-On Debian 13 (trixie):
+Hawthorn is officially supported on **Debian 13**, **Ubuntu 26.04 LTS**,
+**FreeBSD 15**, **NetBSD 11** and **OpenBSD 8.0**. Every push is built on
+all five by GitHub Actions (`.github/workflows/ci.yml`), and the steps
+below are the ones those builds run. Other Linux distributions work too;
+see [Other Linux distributions](#other-linux-distributions).
 
-    sudo apt install build-essential cmake pkg-config libfltk1.4-dev libgdbm-dev \
-                     libx11-dev libxext-dev libpq-dev libssl-dev libetpan-dev
+Release tarballs (`hawthorn-X.Y.Z.tar.gz`, with a SHA-256 checksum) are on
+the [Releases](https://github.com/dleecurt/Hawthorn/releases) page. To
+build from one, unpack it and run the same commands from its folder
+instead of cloning:
+
+    tar xzf hawthorn-X.Y.Z.tar.gz && cd hawthorn-X.Y.Z
+
+### What it needs
+
+| Needed | Version | For |
+|---|---|---|
+| C++ compiler | C++17 (GCC 8+, Clang 7+) | |
+| CMake | 3.16 or newer | building |
+| pkg-config | any | finding libetpan |
+| FLTK | **1.4** or newer, with its image library | the user interface |
+| X11 | libX11 and libXext | the display |
+| GDBM | any recent | the local copy of mail and the settings |
+| OpenSSL | 1.1 or newer (or LibreSSL) | TLS to mail servers |
+| iconv | in the C library, or GNU libiconv | character sets |
+| libetpan | 1.9 or newer, optional | IMAP4 |
+| libpq | any, optional | storing mail in PostgreSQL |
+
+FLTK 1.4 is the one that often needs care: FreeBSD's and OpenBSD's
+packages, and older Linux releases such as Ubuntu 24.04, still have FLTK
+1.3. Those instructions build FLTK 1.4 from source first, into a folder of
+its own (see [Building FLTK 1.4 from source](#building-fltk-14-from-source)).
+
+### Debian 13 (trixie)
+
+    sudo apt install build-essential cmake pkg-config git \
+        libfltk1.4-dev libgdbm-dev libx11-dev libxext-dev libssl-dev \
+        libetpan-dev libpq-dev
+    git clone https://github.com/dleecurt/Hawthorn.git
+    cd Hawthorn
     cmake -S . -B build
-    cmake --build build -j$(nproc)
+    cmake --build build -j"$(nproc)"
     ./build/hawthorn
 
-Install with `sudo cmake --install build` (default prefix `/usr/local`;
-choose another with `-DCMAKE_INSTALL_PREFIX=/usr` when configuring).
-That installs:
+Leave out `libpq-dev` if you don't want PostgreSQL storage, or
+`libetpan-dev` to build without IMAP4.
+
+### Ubuntu 26.04 LTS
+
+The packages and commands are the same as for Debian 13 (they are in
+Ubuntu's `universe` component, which is on by default):
+
+    sudo apt install build-essential cmake pkg-config git \
+        libfltk1.4-dev libgdbm-dev libx11-dev libxext-dev libssl-dev \
+        libetpan-dev libpq-dev
+    git clone https://github.com/dleecurt/Hawthorn.git
+    cd Hawthorn
+    cmake -S . -B build
+    cmake --build build -j"$(nproc)"
+    ./build/hawthorn
+
+Ubuntu 25.10 has FLTK 1.4 as well. Ubuntu 24.04 LTS and older have only
+FLTK 1.3: there, build FLTK 1.4 from source and follow
+[Other Linux distributions](#other-linux-distributions).
+
+### FreeBSD 15
+
+FreeBSD's `fltk` package is FLTK 1.3, so FLTK 1.4 is built first. As root:
+
+    pkg install cmake pkgconf git gdbm libetpan \
+        libX11 libXext libXft libXrender libXcursor libXinerama libXfixes \
+        fontconfig png jpeg-turbo
+
+Then, as yourself, build FLTK 1.4 into `/usr/local/fltk14` (the
+`cmake --install` step as root) as in
+[Building FLTK 1.4 from source](#building-fltk-14-from-source), and
+Hawthorn:
+
+    git clone https://github.com/dleecurt/Hawthorn.git
+    cd Hawthorn
+    cmake -S . -B build -DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config
+    cmake --build build -j"$(sysctl -n hw.ncpu)"
+    ./build/hawthorn
+
+OpenSSL and iconv come with the base system; for PostgreSQL storage, also
+install the client package (`pkg search postgresql | grep client`). Keep
+`/usr/local/fltk14`: Hawthorn loads FLTK's libraries from there.
+
+### NetBSD 11
+
+pkgsrc has FLTK 1.4. Hawthorn needs the X11 sets `xbase` and `xcomp`; if
+`/usr/X11R7/include/X11/Xlib.h` is missing, add them (as root):
+
+    sets="https://cdn.netbsd.org/pub/NetBSD/NetBSD-$(uname -r)/$(uname -m)/binary/sets"
+    for set in xbase xcomp; do
+      ftp -o - "$sets/$set.tar.xz" | xz -dc | tar -xpf - -C /
+    done
+
+Then, as root:
+
+    pkg_info -e pkgin >/dev/null || pkg_add pkgin
+    pkgin update
+    pkgin install cmake pkgconf gdbm libetpan fltk png git-base
+
+and as yourself:
+
+    git clone https://github.com/dleecurt/Hawthorn.git
+    cd Hawthorn
+    export PATH=/usr/pkg/bin:/usr/pkg/sbin:$PATH
+    cmake -S . -B build "-DCMAKE_PREFIX_PATH=/usr/pkg;/usr/X11R7"
+    cmake --build build -j"$(sysctl -n hw.ncpu)"
+    ./build/hawthorn
+
+OpenSSL and iconv come with the base system; for PostgreSQL storage, also
+install the client package (`pkgin search postgresql | grep client`).
+
+The linker prints warnings that `libfontconfig` and `libfreetype` "may
+conflict": pkgsrc's FLTK and cairo packages are built against a mix of
+NetBSD's own copies of those libraries (in `/usr/X11R7`) and pkgsrc's.
+Every program that uses pkgsrc's FLTK gets them; they are not a problem
+with Hawthorn, and the program works.
+
+### OpenBSD 8.0
+
+OpenBSD's `fltk` package is FLTK 1.3, so FLTK 1.4 is built first. The X
+sets (selected by default when installing) must be there; they include
+the X11 headers. As root:
+
+    pkg_add cmake git gdbm libetpan libiconv png jpeg
+
+Don't install the `fltk` package (remove it with `pkg_delete fltk` if it
+is installed): FLTK 1.4 does not build while FLTK 1.3's headers are in
+`/usr/local/include`. Then, as yourself, build FLTK 1.4 into
+`/usr/local/fltk14` (the `cmake --install` step as root) as in
+[Building FLTK 1.4 from source](#building-fltk-14-from-source), and
+Hawthorn:
+
+    git clone https://github.com/dleecurt/Hawthorn.git
+    cd Hawthorn
+    cmake -S . -B build -DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config \
+          "-DCMAKE_PREFIX_PATH=/usr/local;/usr/X11R6"
+    cmake --build build -j"$(sysctl -n hw.ncpuonline)"
+    ./build/hawthorn
+
+TLS uses LibreSSL from the base system. For PostgreSQL storage, also
+`pkg_add postgresql-client`. If a compile stops with "out of memory",
+raise the limit with `ulimit -d unlimited` (or put your user in the
+`staff` login class). Use `doas` (after adding a rule to
+`/etc/doas.conf`) or a root shell for the steps that need root.
+
+OpenBSD's linker prints advice such as "sprintf() is often misused" or
+"strcpy() is almost always misused" for code that uses those functions
+(some of it inherited from PostOffice 0.7.3, some inside FLTK). These are
+notes, not errors; the program is built and works. OpenBSD 7.9 should
+build the same way.
+
+### Other Linux distributions
+
+Any Linux distribution with the libraries in [What it needs](#what-it-needs)
+can build Hawthorn; these steps are the general route.
+
+1. **Install the build tools and libraries** from your distribution's
+   packages: a C++ compiler, CMake, pkg-config and git, and the
+   development packages (the ones with the headers) of GDBM, libX11,
+   libXext, OpenSSL and, if you want them, libetpan and libpq. Their
+   names differ between distributions: Debian-style systems end them in
+   `-dev` (`libgdbm-dev`), Fedora- and openSUSE-style systems in
+   `-devel` (`gdbm-devel`), and Arch-style systems ship the headers in
+   the main package (`gdbm`). Your package manager's search finds them.
+2. **Check the FLTK version.** If the distribution has an FLTK **1.4**
+   development package, install it and go to step 4. If it only has
+   FLTK 1.3, or none, go on to step 3.
+3. **Build FLTK 1.4 from source**, as in
+   [Building FLTK 1.4 from source](#building-fltk-14-from-source). It
+   needs the development packages of libXft, libXrender, libXcursor,
+   libXinerama, libXfixes, fontconfig, libpng and libjpeg first.
+4. **Build Hawthorn:**
+
+        git clone https://github.com/dleecurt/Hawthorn.git
+        cd Hawthorn
+        cmake -S . -B build
+        cmake --build build -j"$(nproc)"
+        ./build/hawthorn
+
+   With a self-built FLTK, add
+   `-DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config` to the first
+   `cmake` line.
+
+If CMake can't find a library, it says which; install that package's
+development files, or pass `-DCMAKE_PREFIX_PATH=/its/prefix` if it lives
+somewhere unusual. Reports of what worked (or didn't) on other
+distributions are welcome as
+[issues](https://github.com/dleecurt/Hawthorn/issues).
+
+### Building FLTK 1.4 from source
+
+FLTK goes into a folder of its own, `/usr/local/fltk14`, so it can't clash
+with any FLTK package. Wayland and OpenGL are left out: Hawthorn only
+uses X11.
+
+    git clone --depth 1 --branch release-1.4.5 https://github.com/fltk/fltk.git
+    cd fltk
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=/usr/local/fltk14 \
+          -DFLTK_BACKEND_WAYLAND=OFF -DFLTK_BUILD_GL=OFF \
+          -DFLTK_BUILD_TEST=OFF -DFLTK_BUILD_EXAMPLES=OFF \
+          -DFLTK_BUILD_FLUID=OFF -DFLTK_BUILD_FLTK_OPTIONS=OFF
+    cmake --build build -j4
+    sudo cmake --install build
+
+Then point Hawthorn's build at it with
+`-DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config`. Hawthorn records where
+FLTK's libraries are, so it starts without `LD_LIBRARY_PATH`; leave
+`/usr/local/fltk14` installed. To move to a newer FLTK 1.4.x, change the
+`--branch` tag, rebuild and reinstall FLTK, then rebuild Hawthorn.
+
+### Installing
+
+On every system, from the Hawthorn folder (as root, or with `sudo` or
+`doas`):
+
+    cmake --install build
+
+The default prefix is `/usr/local`; choose another with
+`-DCMAKE_INSTALL_PREFIX=...` on the first `cmake` line (on NetBSD, not
+`/usr/pkg`, which belongs to pkgsrc). That installs:
 
 | File | What |
 |------|------|
@@ -66,48 +281,40 @@ That installs:
 For packages, stage the files with `DESTDIR=/tmp/pkg cmake --install
 build`.
 
-To uninstall, run
+If `man hawthorn` finds nothing on a BSD, its `man.conf` may not list
+`/usr/local/share/man`; use `man -M /usr/local/share/man hawthorn`. Desktop
+menus read the menu entry from `share/applications` under one of the
+folders in `XDG_DATA_DIRS`; window managers without menus (twm, ctwm,
+fvwm) don't use it, so start `hawthorn` from a terminal or their own menu.
 
-    sudo cmake --build build --target uninstall
+Upgrading from Neo-PostOffice (0.9.5 or older): installing removes its old
+menu entry, icons and docs, and the first start moves `~/.postoffice` to
+`~/.hawthorn` (see [The name](#the-name)).
 
-from the same build directory (it removes every file listed in
-`build/install_manifest.txt`, which the install wrote, and the
-documentation folder; add `DESTDIR=...` if the install used it). Your
-settings and mail in `~/.hawthorn` are kept; remove that folder too to
-take everything away. If the build directory is gone, build and install
-again with the same prefix, then uninstall.
-The icon is drawn in `data/hawthorn.svg`; after changing it, run
-`data/make-icon-header.sh` to render the PNGs and the built-in window
-icon again.
+### Uninstalling
 
-Release tarballs (`hawthorn-X.Y.Z.tar.gz`, with a SHA-256
-checksum) are on the
-[Releases](https://github.com/dleecurt/Hawthorn/releases) page.
-Every push is built by GitHub Actions on Debian 13 (normal, without
-libetpan, and with AddressSanitizer), FreeBSD and NetBSD.
+From the same build directory (as root, or with `sudo` or `doas`):
 
-On the BSDs, install the same dependencies from packages or ports
-(FLTK must be 1.4 or newer) and build the same way. CMake looks in
-`/usr/local`; on NetBSD add `"-DCMAKE_PREFIX_PATH=/usr/pkg;/usr/X11R7"`, and on
-OpenBSD also `-DCMAKE_PREFIX_PATH=/usr/X11R6` if X11 is not found. The
-BSD builds are checked by GitHub Actions (FreeBSD's `fltk` package is
-still 1.3, so build FLTK 1.4 from source there; NetBSD's pkgsrc has 1.4).
+    cmake --build build --target uninstall
 
-Requirements: a C++17 compiler, CMake 3.16+, FLTK 1.4 (with its image
-library) and GDBM; libpq for PostgreSQL; libetpan 1.9 or newer (found
-with pkg-config; BSD ports: `mail/libetpan`) for IMAP. FLTK is found through `fltk-config` or, if that is not
-installed, FLTK's CMake package. (Debian 13's FLTK CMake package is
-broken, which is why `fltk-config` comes first.) To use a self-built
-FLTK, put its `bin` directory first in `PATH`, or pass
-`-DFLTK_CONFIG=/path/to/fltk/bin/fltk-config`.
+It removes every file listed in `build/install_manifest.txt`, which the
+install wrote, and the documentation folder; add `DESTDIR=...` if the
+install used it. Your settings and mail in `~/.hawthorn` are kept; remove
+that folder too to take everything away. If the build directory is gone,
+build and install again with the same prefix, then uninstall.
 
 ### Build options
 
 | Option | Default | Meaning |
 |---|---|---|
-| `WITH_POSTGRESQL` | `AUTO` | PostgreSQL mail storage (needs `libpq-dev`). `AUTO` uses it when libpq is found |
-| `WITH_LIBETPAN` | `AUTO` | IMAP4 support (needs `libetpan-dev`). Without it, IMAP4 mailboxes keep their settings and show a note |
+| `WITH_POSTGRESQL` | `AUTO` | PostgreSQL mail storage (needs libpq). `AUTO` uses it when libpq is found |
+| `WITH_LIBETPAN` | `AUTO` | IMAP4 support (needs libetpan). Without it, IMAP4 mailboxes keep their settings and show a note |
 | `PO_WARNINGS` | `ON` | Compile with `-Wall -Wextra` |
+| `FLTK_CONFIG` | found on `PATH` | The `fltk-config` of the FLTK to use |
+
+FLTK is found through `fltk-config` or, if that is not installed, FLTK's
+CMake package. (Debian 13's FLTK CMake package is broken, which is why
+`fltk-config` comes first.)
 
 ### Debug build with sanitizers
 
@@ -119,6 +326,12 @@ FLTK, put its `bin` directory first in `PATH`, or pass
 
 Leak detection is off because the original code does not free everything
 at exit.
+
+### Changing the icon
+
+The icon is drawn in `data/hawthorn.svg` (and the setup wizard's banner in
+`data/banner.svg`); after changing them, run `data/make-icon-header.sh` to
+render the PNGs, the built-in window icon and the banner again.
 
 ## Using it
 

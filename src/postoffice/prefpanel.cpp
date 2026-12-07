@@ -1343,7 +1343,7 @@ void cb_prefs_identity_add (Fl_Button */*b*/, void */*v*/)
 		if (strcasecmp (br_prefs_identities->text(i), "untitled") == 0) return;
 	}
 	
-	snprintf (buf, sizeof (buf), "%ld", time (NULL));
+	snprintf (buf, sizeof (buf), "%lld", (long long) time (NULL));	// time_t is long long on some systems (OpenBSD)
 	
 	br_prefs_identities->add ("Untitled", &pixmap_identity, NULL);
 	br_prefs_identities->value (br_prefs_identities->size());
