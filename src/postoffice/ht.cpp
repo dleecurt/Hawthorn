@@ -463,10 +463,28 @@ void HTHeader::Selection (WordList *wl, bool *sel)
 	if (*sel) wl->Add ("\n");
 }
 
+// Space between the longest name and the values.
+static const int HEADER_GAP = 12;
+
+int HTHeader::NameWidth (void)
+{
+	Name->Layout (Column);
+	return Name->W;
+}
+
+void HTHeader::SetColumn (int col)
+{
+	Column = col;
+	Value->X = col;
+}
+
 void HTHeader::Layout (int WidthHint)
 {
-	Name->Layout (128);
-	Value->Layout (WidthHint - 128);
+	Name->Layout (Column);
+	// A name wider than its column is cut off when drawn; it must not
+	// cover the value for clicks either.
+	if (Name->W > Column - HEADER_GAP) Name->W = Column - HEADER_GAP;
+	Value->Layout (WidthHint - Column);
 	W = WidthHint;
 	H = Name->H;
 	if (Value->H > H) H = Value->H;
@@ -474,8 +492,25 @@ void HTHeader::Layout (int WidthHint)
 
 void HTHeader::Draw (int off_x, int off_y, int /*x*/, int /*y*/, int w, int h, bool partial, bool *selected)
 {
-	Name->Draw (off_x, off_y, 0, 0, 128, h, partial, selected);
-	Value->Draw (off_x + 128, off_y, 0, 0, w - 128, h, partial, selected);
+	// Hawthorn: the name is kept inside its column (0.7.3 drew long names
+	// over the value), with an ellipsis when it had to be cut.
+	int room = Column - HEADER_GAP;
+	int sz = Name->GetIProperty ("fontsize");
+	fl_font (Name->GetIProperty ("font"), sz ? sz : 12);
+	int full = (int) fl_width (static_cast<HTWord *> (Name)->text);
+	if (full <= room)
+		Name->Draw (off_x, off_y, 0, 0, Column, h, partial, selected);
+	else
+	{
+		const char *dots = "\xE2\x80\xA6";	// U+2026 HORIZONTAL ELLIPSIS
+		int dw = (int) fl_width (dots);
+		fl_push_clip (off_x, off_y, room - dw, Name->H);
+		Name->Draw (off_x, off_y, 0, 0, Column, h, partial, selected);
+		fl_pop_clip ();
+		fl_color (Name->GetIProperty ("fontcolor"));
+		fl_draw (dots, off_x + room - dw, off_y, dw, Name->H, FL_ALIGN_LEFT, NULL, 0);
+	}
+	Value->Draw (off_x + Column, off_y, 0, 0, w - Column, h, partial, selected);
 }
 
 HTWord::HTWord (HTElement *p, const char *txt) : HTElement (p)
@@ -888,6 +923,7 @@ void Fl_View::draw (void)
 
 	if (changed_)
 	{
+		layout_header_column (w()-32);
 		Pane->Layout (w()-32);
 		changed_ = 0;
 	}
@@ -1047,6 +1083,28 @@ int Fl_View::handle (int event)
 			break;
 	}
 	return (Fl_Group::handle (event));
+}
+
+// Hawthorn: the header names get a column as wide as the longest of
+// them (PostOffice had a fixed 128 pixels, and longer names such as
+// X-Spam-Checker-Version ran into the values), but at least 128 pixels and
+// at most a third of the view, so the values keep room; longer names are
+// cut off with an ellipsis.
+void Fl_View::layout_header_column (int width)
+{
+	int longest = 0;
+	for (HTElement *C = Pane->First; C; C = C->Next)
+		if (HTHeader *H = dynamic_cast<HTHeader *> (C))
+		{
+			int nw = H->NameWidth ();
+			if (nw > longest) longest = nw;
+		}
+	int col = longest + HEADER_GAP;
+	int most = width / 3;
+	if (col > most) col = most;
+	if (col < HTHeader::MinColumn) col = HTHeader::MinColumn;
+	for (HTElement *C = Pane->First; C; C = C->Next)
+		if (HTHeader *H = dynamic_cast<HTHeader *> (C)) H->SetColumn (col);
 }
 
 void Fl_View::resize (int xx, int yy, int ww, int hh)

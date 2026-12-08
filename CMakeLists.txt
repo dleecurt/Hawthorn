@@ -8,7 +8,7 @@ project(Hawthorn
 # Pre-release label ("-rc1", ...), empty for a final release. The full
 # version (PO_VERSION, e.g. 1.0.0-rc1) is what the program, the man page and
 # the release tag (v1.0.0-rc1) show; CMake's own version stays numeric.
-set(PO_VERSION_SUFFIX "-rc2")
+set(PO_VERSION_SUFFIX "-rc3")
 set(PO_VERSION "${PROJECT_VERSION}${PO_VERSION_SUFFIX}")
 
 include(GNUInstallDirs)

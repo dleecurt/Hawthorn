@@ -75,10 +75,19 @@ class HTHeader : public HTElement
 		void			 Selection (WordList *, bool *);
 		// Hawthorn: the value's text colour (attachment lines).
 		void			 SetValueColor (int c);
+		// Hawthorn: width of the name in its font, and the column the
+		// value starts at (Fl_View sets it for all headers of a message:
+		// the longest name, within limits). Names wider than the column
+		// are cut off with an ellipsis.
+		int				 NameWidth (void);
+		void			 SetColumn (int col);
+
+		static const int MinColumn = 128;	// PostOffice's fixed width
 
 	private:
 		HTGroup			*Value;
 		HTElement		*Name;
+		int				 Column = MinColumn;
 };
 
 // Hawthorn: called with the part number when an attachment line
@@ -138,6 +147,7 @@ class Fl_View : public Fl_Group
 	void			 add_textline (const char *, int _color=FL_BLACK, int _font=FL_COURIER, int _size=12);
 	void			 add_bitmap (unsigned char *, int, int);
 	void			 add_header (const char *, const char *);
+	void			 layout_header_column (int width);
 	// A header line for attachment number part: clicking it calls
 	// ht_attachment_hook (Hawthorn).
 	void			 add_attachment (const char *, const char *, int part);

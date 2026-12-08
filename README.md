@@ -1111,6 +1111,11 @@ See the git history for details. In summary:
     for compiler warnings. Ubuntu 26.04 LTS and OpenBSD 8.0 are
     now built by CI, and the README has build and install instructions
     for each supported system and a guide for other Linux distributions.
+  - 1.0.0-rc3: with all headers shown, long header names (such as
+    `X-Spam-Checker-Version` or `ARC-Message-Signature`) no longer run
+    into the values: the name column is as wide as the longest name of
+    the message, up to a third of the window, and a name longer than that
+    is cut off with "…".
 
 ## Reporting bugs
 
