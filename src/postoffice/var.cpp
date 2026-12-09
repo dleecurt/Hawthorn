@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <mutex>
 #include "var.h"
 #include "reg.h"
 #include "wordlist.h"
@@ -22,6 +23,10 @@
 #include "debug.h"
 
 //#include "semaphore.h"
+
+// Changes to the text or list of a value, from any thread (recursive:
+// Get_char may set the text it hands out).
+static std::recursive_mutex value_text;
 
 Value::Value (const char *theName)
 {
@@ -48,8 +53,16 @@ Value::~Value (void)
 {
 
 	if (cValue) delete[] (cValue);
+	for (char *old : Retired) delete[] old;
+	for (WordList *old : RetiredLists) delete old;
 	if (wValue) delete (wValue);
 	if (vValue) delete (vValue);
+}
+
+void Value::Replace (char *text)
+{
+	if (cValue) Retired.push_back (cValue);
+	cValue = text;
 }
 
 void Value::Rename (const char *newName)
@@ -63,17 +76,22 @@ void Value::Set_short (u_short Val) { sValue = Val; TYPE = VT_SHORT; Altered=1; 
 void Value::Set_long (u_long Val) { lValue = Val; TYPE = VT_LONG; Altered=1; }
 void Value::Set_char (const char *Val)
 {
-	int len = strlen (Val);
-	if (cValue) delete[] (cValue);
-	cValue = new char[len+1];
-	strcpy (cValue, Val);
+	std::lock_guard<std::recursive_mutex> hold (value_text);
+	// The same text (a number asked for as text again): kept as it is.
+	if (!cValue || strcmp (cValue, Val) != 0)
+	{
+		char *text = new char[strlen (Val) + 1];
+		strcpy (text, Val);
+		Replace (text);
+	}
 	TYPE = VT_CHAR;
 	
 	Altered=1;
 }
 void Value::Set_wordlist (WordList *Val)
 {
-	if (wValue) delete (wValue);
+	std::lock_guard<std::recursive_mutex> hold (value_text);
+	if (wValue) RetiredLists.push_back (wValue);
 	wValue = new WordList (Val);
 	TYPE = VT_WORDLIST;
 	
@@ -84,11 +102,12 @@ void Value::Set_binary (const char *Val, size_t len)
 {
 	//_OBJECT = VAR_O;
 	
-	if (cValue) delete[] (cValue);
-	cValue = new char[len+1];
-	bcopy (Val, cValue, len);
+	std::lock_guard<std::recursive_mutex> hold (value_text);
+	char *text = new char[len+1];
+	bcopy (Val, text, len);
+	text[len] = 0;
+	Replace (text);
 	BSize = len;
-	cValue[len] = 0;
 	TYPE = VT_BINARY;
 	
 	Altered=1;
@@ -196,26 +215,38 @@ char *Value::Get_char (void)
 	return (char *) "";
 }
 
+// Hawthorn: a list handed out is never changed or freed while the value
+// lives (another thread may be reading it); a new one replaces it. (0.7.3
+// cleared it in place, and lost the old one for a collection.)
 WordList *Value::Get_wordlist (void)
 {
-	if (TYPE!=VT_WORDLIST)
+	// The names of a collection are gathered first: that takes the
+	// collection's own lock, which must not be waited for while holding
+	// value_text (Set_char takes them the other way round).
+	WordList *W = NULL;
+	if (TYPE == VT_COLLECTION) W = vValue ? vValue->GatherNames() : new WordList;
+	std::lock_guard<std::recursive_mutex> hold (value_text);
+	if (TYPE == VT_WORDLIST) { delete W; return wValue; }
+	if (!W)
 	{
-		if (!wValue)
-		{
-			wValue = new WordList;
-		}
-		else wValue->Clear();
-		if (TYPE!=VT_COLLECTION)
-		{
-			wValue->MakeGeneric (Get_char(),',');
-			TYPE = VT_WORDLIST;
-		}
-		else
-		{
-			if (vValue) wValue = vValue->GatherNames();
-			else wValue = new WordList;
-		}
+		W = new WordList;
+		W->MakeGeneric (Get_char(), ',');
+		TYPE = VT_WORDLIST;
 	}
+	// The names of a collection, asked for again: the same list if they
+	// are the same.
+	if (wValue && wValue->Count == W->Count)
+	{
+		bool same = true;
+		for (int i = 0; same && i < W->Count; ++i)
+		{
+			const char *a = wValue->Get (i), *b = W->Get (i);
+			same = strcmp (a ? a : "", b ? b : "") == 0;
+		}
+		if (same) { delete W; return wValue; }
+	}
+	if (wValue) RetiredLists.push_back (wValue);
+	wValue = W;
 	return wValue;
 }
 
@@ -393,10 +424,13 @@ Value *Var::_Find (const char *Val)
 	unsigned int cVal = checksum (Val);
 	int cV = (cVal & 0x0f);			// 4-bit hash deriviate used for the cached nodes.
 
-	if ((CacheValue[cV])&&(cVal == CacheChecksum[cV]))
 	{
-		if (strcasecmp (Val, CacheValue[cV]->Name) == 0)
-			return (CacheValue[cV]);
+		std::lock_guard<std::mutex> hold (CacheLock);
+		if ((CacheValue[cV])&&(cVal == CacheChecksum[cV]))
+		{
+			if (strcasecmp (Val, CacheValue[cV]->Name) == 0)
+				return (CacheValue[cV]);
+		}
 	}
 	
 	Value *result = NULL;
@@ -434,6 +468,7 @@ Value *Var::_Find (const char *Val)
 	}
 	if (result)
 	{
+		std::lock_guard<std::mutex> hold (CacheLock);
 		CacheValue[cV] = result;
 		CacheChecksum[cV] = cVal;
 	}
@@ -650,15 +685,19 @@ WordList *Var::Get_wordlist (const char *Val)
 	Lock.UnlockR();
 	
 	if (theValue) return theValue->Get_wordlist();
-	else
+	// Hawthorn: added under the write lock (another thread may be looking).
+	Lock.LockRW();
+	theValue = this->_Find (Val);
+	if (!theValue)
 	{
 		W = new WordList;
 		theValue = new Value (Val);
 		theValue->Set_wordlist (W);
 		delete (W);
 		Add (theValue);
-		return (theValue->Get_wordlist());
 	}
+	Lock.UnlockRW();
+	return (theValue->Get_wordlist());
 }
 
 Var *Var::Get_collection (const char *Val)
@@ -672,12 +711,17 @@ Var *Var::Get_collection (const char *Val)
 	Lock.UnlockR();
 	
 	if (theValue) return theValue->Get_collection();
-	else
+	// Hawthorn: added under the write lock (another thread may be looking).
+	Lock.LockRW();
+	theValue = this->_Find (Val);
+	if (!theValue)
 	{
 		theValue = new Value (Val);
 		V = theValue->Get_collection ();
 		Add (theValue);
 	}
+	else V = theValue->Get_collection ();
+	Lock.UnlockRW();
 	return (V);
 }
 

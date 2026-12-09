@@ -1,6 +1,7 @@
 #ifndef _ITC_H
 #define _ITC_H 1
 
+#include <atomic>
 #include "wordlist.h"
 #include "semaphore.h"
 
@@ -94,15 +95,16 @@ class ITCPipe
 
 		void			 AddPriorityClass (unsigned int);
 		
-		bool			 UrgentPending;
-		bool			 PriorityPending;
+		// Read by the other thread without the lock (Hawthorn: atomic).
+		std::atomic<bool> UrgentPending;
+		std::atomic<bool> PriorityPending;
 	
 	private:
 		unsigned int	 PriorityClasses[32];
 		int				 NumPriorityClasses;
 		ASemaphore		*Lock;
 		ITCMessage		*First, *Last;
-		int				 Count;
+		std::atomic<int> Count;
 };
 
 #endif

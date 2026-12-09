@@ -14,6 +14,9 @@
 #include <string.h>
 #include <sys/types.h>
 #include <strings.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include <vector>
 
 //void bzero(void *s, int n);
 
@@ -73,13 +76,25 @@ void AsyncBuffer::Add (const char *C)
 
 void AsyncBuffer::AddF (const char *C, ...)
 {
-	char	OutString[4096];
-	va_list argptr;
+	// Hawthorn: sized to fit (0.7.3 wrote into a fixed 4 KB buffer on the
+	// stack, which a long line in a forwarded message overflowed).
+	char	OutString[1024];
+	va_list argptr, again;
 	va_start (argptr, C);
-	vsprintf (OutString, C, argptr);
+	va_copy (again, argptr);
+	int n = vsnprintf (OutString, sizeof (OutString), C, argptr);
 	va_end (argptr);
-	
-	Add (OutString);
+	if (n < 0) { va_end (again); return; }
+	if ((size_t) n < sizeof (OutString))
+	{
+		va_end (again);
+		Add ((u_char *) OutString, n);
+		return;
+	}
+	std::vector<char> big ((size_t) n + 1);
+	vsnprintf (big.data (), big.size (), C, again);
+	va_end (again);
+	Add ((u_char *) big.data (), n);
 }
 
 //===============================================================================

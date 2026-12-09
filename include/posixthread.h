@@ -2,6 +2,7 @@
 #define _POSIXTHREAD_H 1
 
 #include <pthread.h>
+#include <atomic>
 
 class PosixThread
 {
@@ -13,7 +14,7 @@ class PosixThread
 		void				 Kill (void);
 
 		pthread_t			 ThreadID;
-		int					 Started;
+		std::atomic<int>	 Started;		// read by other threads (Hawthorn: atomic)
 };
 
 #endif

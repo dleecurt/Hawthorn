@@ -20,16 +20,20 @@ InitThread::~InitThread (void)
 void InitThread::Run (void *arg)
 {
 	Arg = (InitArgument *) arg;
-	pthread_t *id = new pthread_t;
+	pthread_t id;
 	if (!Started)
 	{
 		Result = NULL;
-		if (!pthread_create (id, NULL, &InitMain, (void *) this))
+		// Hawthorn: set before the thread starts (0.7.3 set it afterwards,
+		// so a thread that was done first left it at 1 and the window
+		// waited for it for ever).
+		Started = 1;
+		if (!pthread_create (&id, NULL, &InitMain, (void *) this))
 		{
-			pthread_detach (*id);
-			ThreadID = *id;
-			Started = 1;
+			pthread_detach (id);
+			ThreadID = id;
 		}
+		else Started = 0;
 	}
 }
 
@@ -71,16 +75,17 @@ void ExitThread::Run (void *arg)
 void ExitThread::Run (void *arg, bool q)
 {
 	Box = (MailBox *) arg;
-	pthread_t *id = new pthread_t;
+	pthread_t id;
 	if (!Started)
 	{
 		Quit = q;
-		if (!pthread_create (id, NULL, &ExitMain, (void *) this))
+		Started = 1;		// before the thread starts (see InitThread::Run)
+		if (!pthread_create (&id, NULL, &ExitMain, (void *) this))
 		{
-			pthread_detach (*id);
-			ThreadID = *id;
-			Started = 1;
+			pthread_detach (id);
+			ThreadID = id;
 		}
+		else Started = 0;
 	}
 }
 

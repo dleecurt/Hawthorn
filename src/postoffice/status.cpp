@@ -78,42 +78,14 @@ void JobList::Stat (int jid, const char *stat)
 {
 	if (jid < 0) return;
 
-	Lock->LockR();
+	Lock->LockRW();
 	if (Queue[jid & 0x1f])
 	{
 		snprintf (Queue[jid & 0x1f]->_Status, sizeof (Queue[jid & 0x1f]->_Status), "%s", stat);
 		Queue[jid & 0x1f]->_Changed = true;
 		//Queue[jid & 0x1f] = NULL;
 	}
-	Lock->UnlockR();
-}
-
-const char *JobList::Stat (int jid)
-{
-	if (jid < 0) return (const char *) "<invalid jid>";
-
-	Lock->LockR();
-	if (Queue[jid & 0x1f])
-	{
-        Lock->UnlockR();
-		return (Queue[jid & 0x1f]->_Status);
-	}
-	Lock->UnlockR();
-	return (const char *) "";
-}
-
-const char *JobList::Owner (int jid)
-{
-	if (jid < 0) return (const char *) "<invalid jid>";
-
-	Lock->LockR();
-	if (Queue[jid & 0x1f])
-	{
-        Lock->UnlockR();
-		return (Queue[jid & 0x1f]->_Owner);
-	}
-	Lock->UnlockR();
-	return (const char *) "";
+	Lock->UnlockRW();
 }
 
 void JobList::Progress (int jid, int val)
@@ -122,13 +94,13 @@ void JobList::Progress (int jid, int val)
 	if (val>100) val=100;
 	if (val<0) val=0;
 
-	Lock->LockR();
+	Lock->LockRW();
 	if (Queue[jid & 0x1f])
 	{
 		if (val != Queue[jid & 0x1f]->_Progress) Queue[jid & 0x1f]->_Changed = true;
 		Queue[jid & 0x1f]->_Progress = val;
 	}
-	Lock->UnlockR();
+	Lock->UnlockRW();
 }
 
 int JobList::Progress (int jid)
@@ -136,13 +108,10 @@ int JobList::Progress (int jid)
 	if (jid < 0) return 0;
 
 	Lock->LockR();
-	if (Queue[jid & 0x1f])
-	{
-        Lock->UnlockR();
-		return (Queue[jid & 0x1f]->_Progress);
-	}
+	MailJob *J = Queue[jid & 0x1f];
+	auto v = J ? J->_Progress : 0;
 	Lock->UnlockR();
-	return 0;
+	return v;
 }
 
 bool JobList::Changed (int jid)
@@ -151,13 +120,13 @@ bool JobList::Changed (int jid)
 	
 	bool res = false;
 	
-	Lock->LockR();
+	Lock->LockRW();
 	if (Queue[jid & 0x1f])
 	{
 		res = Queue[jid & 0x1f]->_Changed;
 		Queue[jid & 0x1f]->_Changed = false;
 	}
-	Lock->UnlockR();
+	Lock->UnlockRW();
 	return res;
 }
 
@@ -165,13 +134,13 @@ void JobList::XFer (int jid, int val)
 {
 	if (jid < 0) return;
 
-	Lock->LockR();
+	Lock->LockRW();
 	if (Queue[jid & 0x1f])
 	{
 		if (val != Queue[jid & 0x1f]->_XFer) Queue[jid & 0x1f]->_Changed = true;
 		Queue[jid & 0x1f]->_XFer = val;
 	}
-	Lock->UnlockR();
+	Lock->UnlockRW();
 }
 
 int JobList::XFer (int jid)
@@ -179,13 +148,10 @@ int JobList::XFer (int jid)
 	if (jid < 0) return 0;
 
 	Lock->LockR();
-	if (Queue[jid & 0x1f])
-	{
-        Lock->UnlockR();
-		return (Queue[jid & 0x1f]->_XFer);
-	}
+	MailJob *J = Queue[jid & 0x1f];
+	auto v = J ? J->_XFer : 0;
 	Lock->UnlockR();
-	return 0;
+	return v;
 }
 
 time_t JobList::Started (int jid)
@@ -193,12 +159,28 @@ time_t JobList::Started (int jid)
 	if (jid < 0) return (time_t) 0;
 
 	Lock->LockR();
-	if (Queue[jid & 0x1f])
-	{
-        Lock->UnlockR();
-		return (Queue[jid & 0x1f]->Started);
-	}
+	MailJob *J = Queue[jid & 0x1f];
+	auto v = J ? J->Started : (time_t) 0;
 	Lock->UnlockR();
-	return (time_t) 0;
+	return v;
 }
 
+// Everything the status line shows of a job, copied under the lock
+// (Hawthorn: 0.7.3 handed out pointers into a job that the mail thread
+// could end and free meanwhile). False if there is no such job.
+bool JobList::Snapshot (int jid, std::string &owner, std::string &stat, int &progress, int &xfer, time_t &started)
+{
+	if (jid < 0) return false;
+	Lock->LockR();
+	MailJob *J = Queue[jid & 0x1f];
+	if (J)
+	{
+		owner = J->_Owner;
+		stat = J->_Status;
+		progress = J->_Progress;
+		xfer = J->_XFer;
+		started = J->Started;
+	}
+	Lock->UnlockR();
+	return J != NULL;
+}

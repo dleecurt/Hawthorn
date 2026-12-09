@@ -1,5 +1,7 @@
 #ifndef VAR_H
 #define VAR_H 1
+#include <vector>
+#include <mutex>
 #include <sys/types.h>
 #include <stdio.h>
 #include "wordlist.h"
@@ -54,6 +56,11 @@ class Value
 	private:
 		u_short			 TYPE;
 		char			*cValue;
+		// Hawthorn: earlier texts, kept until the value goes, because
+		// Get_char hands out cValue and another thread may still read it.
+		std::vector<char *> Retired;
+		std::vector<class WordList *> RetiredLists;
+		void			 Replace (char *);
 		u_short			 sValue;
 		int				 iValue;
 		u_long			 lValue;
@@ -133,6 +140,7 @@ class Var
 
 		unsigned int	 CacheChecksum[16];
 		Value			*CacheValue[16];
+		std::mutex		 CacheLock;		// readers fill the cache too (Hawthorn)
 		
 		void			 Add (Value *);
 		void			 Relink (Value *);

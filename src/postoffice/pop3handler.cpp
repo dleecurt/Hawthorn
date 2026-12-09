@@ -53,7 +53,7 @@ POP3Handler::POP3Handler (MailBox *_Parent, class Var *_Parameters)
 	Parent = _Parent;
 	ConnectionOpen = 0;
 	Net = new NetStream;
-	Net->Cancelled = [this]() { return Parent->ToCollector->UrgentPending; };
+	Net->Cancelled = [this]() -> bool { return Parent->ToCollector->UrgentPending; };
 	LoadUidl ();
 	Parent->ToCollector->AddPriorityClass (CLASS_GETBODY);
 }
@@ -407,7 +407,10 @@ void POP3Handler::CheckGroup (const char * /*groupname*/)
 
 		std::string msgid = message_id (text, uid, host);
 		Uidl[uid] = msgid;
-		if (!Parent->Have (&msgid[0]))
+		// Hawthorn: made and filed under the write lock, so that the window
+		// cannot remove or expire messages while this one goes into the index.
+		Parent->Lock->LockRW();
+		if (!Parent->Root->Find (&msgid[0]))
 		{
 			MailMessage *X = new MailMessage (Parent, &msgid[0]);
 			if (fetchbodies) X->ProcessMessage (&text[0]);
@@ -415,14 +418,13 @@ void POP3Handler::CheckGroup (const char * /*groupname*/)
 			// Kept locally even when it is gone from the server.
 			if (deletemail) X->Flags |= MMFL_ORIGINAL;
 			Parent->Deliver (X);
-			Parent->Lock->LockRW();
 			for (int j = 0; j < X->Subscribers->Count(); ++j)
 			{
 				ViewListNode *VLN = X->Subscribers->Get (j);
 				if (VLN) Parent->ToUI->PostMessage (CLASS_NEWARTICLE, NO_SUBCLASS, VLN->View->Name, X->MsgID);
 			}
-			Parent->Lock->UnlockRW();
 		}
+		Parent->Lock->UnlockRW();
 		// Save as we go, so that a crash does not fetch everything again.
 		if (++done % 25 == 0)
 		{
@@ -476,12 +478,22 @@ void POP3Handler::CheckGroup (const char * /*groupname*/)
 // open session.
 bool POP3Handler::FetchBody (const char *msgid, int jid)
 {
-	MailMessage *X = Parent->Find ((char *) msgid);
+	// Hawthorn: the message is only looked at under the lock; the window
+	// can delete it while its text is on the way, so it is looked up again
+	// afterwards (0.7.3 kept the pointer).
+	bool have = false, capture = false;
+	Parent->Lock->LockR();
+	MailMessage *X = (MailMessage *) Parent->Root->Find ((char *) msgid);
+	if (X)
+	{
+		have = X->Flags & MMFL_HAVEBODY;
+		capture = X->CaptureRaw != NULL;
+	}
+	Parent->Lock->UnlockR();
 	if (!X) return true;
 	// A copy to another mailbox asks for the original text (CaptureRaw),
 	// also of a message whose text was fetched before.
-	bool have = X->Flags & MMFL_HAVEBODY;
-	if (have && !X->CaptureRaw) return true;
+	if (have && !capture) return true;
 	std::string uid = UidOf (msgid);
 	if (uid.empty() || !Numbers.count (uid))
 	{
@@ -501,22 +513,37 @@ bool POP3Handler::FetchBody (const char *msgid, int jid)
 		Report ("The connection was lost while fetching the message: " + Net->Error() + ".");
 		return false;
 	}
-	if (X->CaptureRaw) X->CaptureRaw->assign (text);
-	if (have) return true;
 	size_t body = text.find ("\n\n");
 	body = body == std::string::npos ? text.size() : body + 2;
 	std::string b = text.substr (body);
-	X->ProcessBody (&b[0]);
-	X->StoreFile ();
+	Parent->Lock->LockRW();
+	X = (MailMessage *) Parent->Root->Find ((char *) msgid);		// still here?
+	if (X)
+	{
+		if (X->CaptureRaw) X->CaptureRaw->assign (text);
+		if (!(X->Flags & MMFL_HAVEBODY))
+		{
+			X->ProcessBody (&b[0]);
+			X->StoreFile ();
+		}
+	}
+	Parent->Lock->UnlockRW();
 	return true;
 }
 
 void POP3Handler::GetBody (char *msgid)
 {
-	MailMessage *X = Parent->Find (msgid);
+	bool have = false, capture = false;
+	Parent->Lock->LockR();
+	MailMessage *X = (MailMessage *) Parent->Root->Find (msgid);
+	if (X)
+	{
+		have = X->Flags & MMFL_HAVEBODY;
+		capture = X->CaptureRaw != NULL;
+	}
+	Parent->Lock->UnlockR();
 	if (!X) return;
-	bool have = X->Flags & MMFL_HAVEBODY;
-	if (have && !X->CaptureRaw) return;
+	if (have && !capture) return;
 	// Only the original for a copy: there is a local one to fall back on,
 	// so no error dialogs, and none to ask for when it was deleted.
 	if (have && (Parameters->Get_int ("collection") > 1 || UidOf (msgid).empty())) return;
@@ -599,10 +626,12 @@ void POP3Handler::Expire (void)
 		auto known = Uidl.find (uid);
 		if (known == Uidl.end()) continue;
 		const char *msgid = known->second.c_str();
-		MailMessage *X = Parent->Find ((char *) msgid);
+		Parent->Lock->LockR();
+		MailMessage *X = (MailMessage *) Parent->Root->Find ((char *) msgid);
+		bool have = X && (X->Flags & MMFL_HAVEBODY);
+		time_t age = X ? now - X->ReceiveDate : 0;
+		Parent->Lock->UnlockR();
 		if (!X) continue;
-		bool have = X->Flags & MMFL_HAVEBODY;
-		time_t age = now - X->ReceiveDate;
 		if ((have && received > 0 && age > received) || (!have && notreceived > 0 && age > notreceived))
 		{
 			std::string reply;

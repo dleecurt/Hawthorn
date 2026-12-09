@@ -68,7 +68,7 @@ extern int				 hdrwidths[3];
 extern class MailBox	*MailBoxList[16];
 extern class MailBox	*OUTBOX;
 extern Fl_Scroll		*current_boxlist;
-extern char				 currentfolder[64];
+extern char				 currentfolder[1024];
 extern MailBox			*currentmailbox;
 extern int				 folderlist_fullsize;
 extern Var				 PREFERENCES;

@@ -68,7 +68,7 @@ class				 MailBox *MailBoxList[16];
 class				 MailBox *OUTBOX;
 Fl_Scroll 			*current_boxlist;
 //void 				*dbhand;
-char				 currentfolder[64];
+char				 currentfolder[1024];
 MailBox 			*currentmailbox = NULL;
 
 extern int			 mdi_current;
@@ -2030,7 +2030,7 @@ char STATUS[512];
 
 void set_status (const char *stat)
 {
-	strcpy (STATUS, stat);
+	snprintf (STATUS, sizeof (STATUS), "%s", stat);
 	out_ministatus->value (STATUS);
 	bt_status->label (STATUS);
 	bt_status->redraw();
@@ -2038,46 +2038,30 @@ void set_status (const char *stat)
 
 void update_status (void)
 {
-	STATUS[0] = 0;
-	int i = 0;
-	int tmp = 0;
-	char str[64];
-	time_t ti;
-	int cnt=0;
-
-	while (i<32 && (strlen(STATUS)<500))
+	// Hawthorn: built as a string (0.7.3 appended to the 512-byte STATUS
+	// with strncat limits of 500 each, so several mailboxes checking at
+	// once could write past its end).
+	std::string line;
+	for (int i = 0; i < 32 && line.size() < 500; ++i)
 	{
-		if ((ti = JOBQ.Started (i)))
+		std::string owner, stat;
+		int progress = 0, xfer = 0;
+		time_t ti = 0;
+		if (!JOBQ.Snapshot (i, owner, stat, progress, xfer, ti) || !ti) continue;
+		if (!line.empty ()) line += " | ";
+		line += "[" + owner;
+		if (progress) line += ": " + std::to_string (progress) + "%";
+		line += "] " + stat;
+		if (xfer)
 		{
-			if (cnt++) strncat (STATUS, " | ",500);
-
-			strncat (STATUS, "[", 500);
-			strncat (STATUS, JOBQ.Owner (i),500);
-			tmp = JOBQ.Progress (i);
-			if (tmp)
-			{
-				snprintf (str, sizeof (str), ": %i%%", tmp);
-				strncat (STATUS, str, 500);
-			}
-			strncat (STATUS, "] ", 500);
-			strncat (STATUS, JOBQ.Stat (i), 500);
-			tmp = JOBQ.XFer (i);
-			if (tmp)
-			{
-				double speed = tmp / ((time (NULL) - ti +1));
-				if (speed > 1024)
-				{
-					snprintf (str, sizeof (str), "(%.2fKb/s)", speed/1024.0);
-				}
-				else
-				{
-					snprintf (str, sizeof (str), "(%i bytes/s)", (int) speed);
-				}
-				strncat (STATUS, str, 500);
-			}
+			double speed = xfer / ((time (NULL) - ti + 1));
+			char str[64];
+			if (speed > 1024) snprintf (str, sizeof (str), "(%.2fKb/s)", speed / 1024.0);
+			else snprintf (str, sizeof (str), "(%i bytes/s)", (int) speed);
+			line += str;
 		}
-		++i;
 	}
+	snprintf (STATUS, sizeof (STATUS), "%s", line.c_str ());
 	out_ministatus->value (STATUS);
 	bt_status->label (STATUS);
 	bt_status->redraw();

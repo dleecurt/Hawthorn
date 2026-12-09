@@ -49,7 +49,7 @@ extern Var 				*_CLOCALE;
 
 extern class MailBox 	*OUTBOX;
 extern class MailBox 	*MailBoxList[16];
-extern char				 currentfolder[64];
+extern char				 currentfolder[1024];
 extern MailBox			*currentmailbox;
 void update_folder (void);
 void refresh_folder (void);

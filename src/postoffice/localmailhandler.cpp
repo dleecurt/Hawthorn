@@ -161,7 +161,10 @@ void LocalMailHandler::CheckGroup (const char */*groupname*/)
 		bool seen = f.Flags.find ('S') != std::string::npos;
 		++i;
 
-		if (MailMessage *M = Parent->Find ((char *) msgid.c_str()))
+		// Hawthorn: messages are only looked at under the lock (the window
+		// may delete them meanwhile).
+		Parent->Lock->LockR();
+		if (MailMessage *M = (MailMessage *) Parent->Root->Find ((char *) msgid.c_str()))
 		{
 			// The files decide: changes made here are written at once, so a
 			// difference means another program changed them.
@@ -171,8 +174,10 @@ void LocalMailHandler::CheckGroup (const char */*groupname*/)
 				++changed;
 			}
 			if (ApplyFlags (M, f)) ++changed;
+			Parent->Lock->UnlockR();
 			continue;
 		}
+		Parent->Lock->UnlockR();
 
 		if ((added & 63) == 0)
 		{
@@ -210,6 +215,8 @@ void LocalMailHandler::CheckGroup (const char */*groupname*/)
 		localtime_r (&sent, &tmv);
 		strftime (date, sizeof (date), "%a, %d %b %Y %H:%M:%S %z", &tmv);
 
+		// Made and filed under the write lock.
+		Parent->Lock->LockRW();
 		MailMessage *M = new MailMessage (Parent, msgid.c_str());
 		M->Envelope->Set (ENVELOPE_NAMEFROM, (from_name.empty() ? from_addr : from_name).c_str());
 		M->Envelope->Set (ENVELOPE_MAILFROM, from_addr.c_str());
@@ -222,7 +229,6 @@ void LocalMailHandler::CheckGroup (const char */*groupname*/)
 		Parent->Deliver (M);
 		++added;
 
-		Parent->Lock->LockRW();
 		for (int j = 0; j < M->Subscribers->Count(); ++j)
 		{
 			ViewListNode *VLN = M->Subscribers->Get (j);
@@ -252,8 +258,7 @@ LocalMailHandler::Entry *LocalMailHandler::Locate (const char *msgid)
 
 void LocalMailHandler::GetBody (char *msgid)
 {
-	MailMessage *M = Parent->Find (msgid);
-	if (!M)
+	if (!Parent->Have (msgid))
 	{
 		Error ("Message not found in internal database");
 		return;
@@ -267,7 +272,9 @@ void LocalMailHandler::GetBody (char *msgid)
 	// A NUL byte in the message would end it early.
 	std::vector<char> buf (text.begin(), text.end());
 	buf.push_back (0);
-	M->ProcessMessage (buf.data());
+	Parent->Lock->LockRW();
+	if (MailMessage *M = (MailMessage *) Parent->Root->Find (msgid)) M->ProcessMessage (buf.data());	// still here?
+	Parent->Lock->UnlockRW();
 	if (Entry *f = Locate (msgid)) MarkSeen (*f);
 }
 
@@ -286,16 +293,19 @@ void LocalMailHandler::SetFlag (char *msgid, char flag, bool on)
 		Error ("Cannot change the flags of " + Path (*f) + ": " + strerror (errno));
 		return;
 	}
-	if (MailMessage *M = Parent->Find (msgid))
+	bool changed = false;
+	Parent->Lock->LockR();
+	if (MailMessage *M = (MailMessage *) Parent->Root->Find (msgid))
 	{
-		bool changed = ApplyFlags (M, *f);
+		changed = ApplyFlags (M, *f);
 		if (flag == 'S' && M->Envelope->GetInt (ENVELOPE_I_READ) != (on ? 1 : 0))
 		{
 			M->Envelope->SetInt (ENVELOPE_I_READ, on ? 1 : 0);
 			changed = true;
 		}
-		if (changed) Parent->ToUI->PostMessage (CLASS_NEWFOLDER, NO_SUBCLASS, Parent->Name, "");
 	}
+	Parent->Lock->UnlockR();
+	if (changed) Parent->ToUI->PostMessage (CLASS_NEWFOLDER, NO_SUBCLASS, Parent->Name, "");
 }
 
 bool LocalMailHandler::ExportRaw (char *msgid, std::string &raw, std::string &flags)

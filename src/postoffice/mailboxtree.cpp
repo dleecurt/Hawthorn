@@ -59,7 +59,7 @@ extern int				 hdrwidths[3];
 extern class MailBox	*MailBoxList[16];
 extern class MailBox	*OUTBOX;
 extern Fl_Scroll		*current_boxlist;
-extern char				 currentfolder[64];
+extern char				 currentfolder[1024];
 extern MailBox			*currentmailbox;
 extern int				 folderlist_fullsize;
 extern Var				 PREFERENCES;
@@ -114,7 +114,7 @@ bool tree_folder_at_pointer (MailBox *&box, const char *&folder)
 //===============================================================================
 
 extern MailBox *currentmailbox;
-extern char currentfolder[64];
+extern char currentfolder[1024];
 
 static bool can_manage_folders (MailBox *box)
 {
@@ -551,6 +551,9 @@ void tree_select_folder (MailBox *box, const char *folder)
 			break;
 		}
 	}
+	// Hawthorn: a name that does not fit is not shown cut short (the commands
+	// on the current folder would act on another one).
+	if (strlen (folder) >= sizeof (currentfolder)) return;
 	snprintf (currentfolder, sizeof (currentfolder), "%s", folder);
 	currentmailbox = box;
 	update_folder ();
@@ -619,6 +622,7 @@ void cb_selectfolder (Fl_Widget */*b*/, void */*v*/)
 		}
 		else
 		{
+			if (strlen (box->foldername) >= sizeof (currentfolder)) return;
 			snprintf (currentfolder, sizeof (currentfolder), "%s", box->foldername);
 			currentmailbox = (MailBox *) box->mailbox;
 			//update_tree (current_boxlist);

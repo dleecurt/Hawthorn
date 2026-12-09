@@ -140,7 +140,7 @@ enum { PROTO_POP3 = 0, PROTO_MBOX, PROTO_IMAP4, PROTO_MAILDIR, PROTO_MH };
 #include <string>
 #include <string.h>
 extern MailBox		*currentmailbox;
-extern char			 currentfolder[64];
+extern char			 currentfolder[1024];
 
 void show_delivery (void);
 void certs_refresh (void);

@@ -24,7 +24,7 @@
 
 extern MailBox			*currentmailbox;
 extern MailBox			*MailBoxList[16];
-extern char				 currentfolder[64];
+extern char				 currentfolder[1024];
 void update_folder (void);
 void clear_folder_index (void);
 void update_tree (Fl_Scroll *);

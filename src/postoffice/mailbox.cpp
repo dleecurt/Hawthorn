@@ -643,7 +643,10 @@ void MailBox::Deliver (MailMessage *M)
 void MailBox::GrimReaper (void)
 {
     if (!Root) return;
-    Lock->LockRW();
+    // Hawthorn: also called by code that holds the write lock already
+    // (creating or filling in a message on the mail thread).
+    bool mine = Lock->WrittenByMe ();
+    if (!mine) Lock->LockRW();
         MailMessage *V = (MailMessage *) Root->BNext;
         while ((MemoryUsage > (MBOX_MAXMEM * 0.8)) && (V && (V!=Root)))
         {
@@ -654,7 +657,7 @@ void MailBox::GrimReaper (void)
             }
             V = (MailMessage *) V->BNext;
         }
-    Lock->UnlockRW();
+    if (!mine) Lock->UnlockRW();
 }
 
 void MailBox::ExpireLocal (void)
@@ -667,8 +670,11 @@ void MailBox::ExpireLocal (void)
     expire_local_only *= 86400;
     expire_local *= 86400;
 
+    // Hawthorn: the write lock throughout (0.7.3 let go of it for every
+    // removal, so the next message could be freed by another thread in
+    // between).
+    Lock->LockRW();
     M = (MailMessage *) Root->BNext;
-    Lock->LockR();
     while (M && (M!=Root))
     {
         NM = (MailMessage *) M->BNext;
@@ -676,20 +682,16 @@ void MailBox::ExpireLocal (void)
             (!(M->Flags & MMFL_HAVEBODY)) &&
             ((time(NULL) - M->ReceiveDate) > expire_local_only))
         {
-            Lock->RelockRW();
             RemoveMessage (M);
-            Lock->RelockR();
         }
         else if ((expire_local) &&
                  ((time(NULL) - M->ReceiveDate) > expire_local))
         {
-            Lock->RelockRW();
             RemoveMessage (M);
-            Lock->RelockR();
         }
         M = NM;
     }
-    Lock->UnlockR();
+    Lock->UnlockRW();
 }
 
 int MailBox::Have (char *msgid)
@@ -827,7 +829,9 @@ void MailBox::DestroyMailView (char *name)
             {
                 dprintf ("erasing: %s\n", M->MsgID);
                 M->RemoveFiles();
+                Lock->LockRW();
                 RemoveMessage (M);
+                Lock->UnlockRW();
                 --i;
             }
         }
@@ -861,11 +865,21 @@ MailMessage *MailBox::Find (char *msgid)
     return M;
 }
 
+bool MailBox::Probe (const char *msgid, bool &have, bool &capture)
+{
+    Lock->LockR();
+    MailMessage *M = (MailMessage *) Root->Find ((char *) msgid);
+    have = M && (M->Flags & MMFL_HAVEBODY);
+    capture = M && M->CaptureRaw;
+    Lock->UnlockR();
+    return M != NULL;
+}
+
 void MailBox::Quit (void)
 {
     int hitcount = 0;
 
-    dprintf ("quitting mailbox started=%i\n", Collector->Started);
+    dprintf ("quitting mailbox started=%i\n", Collector->Started.load ());
     if (Collector->Started)
     {
         ToCollector->PostMessage (CLASS_DIE | CLASS_URGENT, NO_SUBCLASS, "");
@@ -906,16 +920,12 @@ void MailBox::RemoveMessage (MailMessage *M)
 
 void MailBox::RemoveMessage (char *msgid)
 {
-    MailMessage *M = Find (msgid);
-    if (!M)
-    {
-        ToUI->PostMessage (CLASS_ERROR, SUB_ERROR_CRITICAL, "mailboxhandler", "RemoveMessage(): Message does not exist!");
-        return;
-    }
-
+    // Hawthorn: looked up and removed under one lock.
     Lock->LockRW();
-    RemoveMessage (M);
+    MailMessage *M = (MailMessage *) Root->Find (msgid);
+    if (M) RemoveMessage (M);
     Lock->UnlockRW();
+    if (!M) ToUI->PostMessage (CLASS_ERROR, SUB_ERROR_CRITICAL, "mailboxhandler", "RemoveMessage(): Message does not exist!");
 }
 
 void MailBox::ClearBiff (void)
@@ -1130,18 +1140,27 @@ bool MailBox::FetchRaw (const char *msgid, std::string &raw, std::string &flags,
 {
     if (Handler->ExportRaw ((char *) msgid, raw, flags)) return true;
     // Not a Maildir: fetch the message again and keep the raw text.
-    MailMessage *M = Find ((char *) msgid);
+    // Hawthorn: the message is only used under the lock (the window may
+    // delete it while it is fetched again).
+    Lock->LockR();
+    MailMessage *M = (MailMessage *) Root->Find ((char *) msgid);
+    if (M)
+    {
+        if (M->Envelope->GetInt (ENVELOPE_I_READ)) flags += 'S';
+        int ef = M->Envelope->GetInt (ENVELOPE_I_FLAGS);
+        if (ef & EFLAG_FLAGGED) flags += 'F';
+        if (ef & EFLAG_REPLIED) flags += 'R';
+        if (ef & EFLAG_PASSED) flags += 'P';
+        M->CaptureRaw = &raw;
+    }
+    Lock->UnlockR();
     if (!M) { error = "The message is no longer in this mailbox."; return false; }
-    if (M->Envelope->GetInt (ENVELOPE_I_READ)) flags += 'S';
-    int ef = M->Envelope->GetInt (ENVELOPE_I_FLAGS);
-    if (ef & EFLAG_FLAGGED) flags += 'F';
-    if (ef & EFLAG_REPLIED) flags += 'R';
-    if (ef & EFLAG_PASSED) flags += 'P';
 
-    M->CaptureRaw = &raw;
     Handler->GetBody ((char *) msgid);
-    if ((M = Find ((char *) msgid))) M->CaptureRaw = NULL;
+    Lock->LockRW();
+    if ((M = (MailMessage *) Root->Find ((char *) msgid))) M->CaptureRaw = NULL;
     if (raw.empty()) raw = rebuild_raw (M);
+    Lock->UnlockRW();
     if (raw.empty())
     {
         error = "The original of this message is not available (it is no longer at its source "
@@ -1250,44 +1269,51 @@ void MailBox::Search (int field, const char *text, const char *folder)
                 if (M && M->MsgID) cand.push_back (M->MsgID);
             }
         }
-        for (const std::string &id : cand)
+        // Hawthorn: each message is searched under the write lock (the
+        // window may delete it meanwhile, and reading its text may make
+        // room by flushing others).
+        auto one = [&](MailMessage *M, const std::string &id)
         {
-            MailMessage *M = Find ((char *) id.c_str());
-            if (!M) continue;
-            // Headers are read from the store when a message is first shown;
-            // until then From, To and Subject are not in memory.
-            if (field != SEARCH_BODY && M->HeaderNames->Count == 0) M->LoadHeaders ();
-            bool body = field == SEARCH_BODY || field == SEARCH_ANYWHERE;
-            if (!body || (M->Flags & MMFL_INRAM))
-            {
-                if (search::Matches (M, (SearchField) field, needle)) ids.push_back (id);
-                continue;
-            }
-            // The text from the store, freed again afterwards; else the
-            // original (Maildir, MH), read without marking it read.
-            if ((M->Flags & MMFL_HAVEBODY) && (M->Flags & MMFL_ONDISK))
-            {
-                M->LoadBody ();
-                if (M->Flags & MMFL_INRAM)
+                // Headers are read from the store when a message is first shown;
+                // until then From, To and Subject are not in memory.
+                if (field != SEARCH_BODY && M->HeaderNames->Count == 0) M->LoadHeaders ();
+                bool body = field == SEARCH_BODY || field == SEARCH_ANYWHERE;
+                if (!body || (M->Flags & MMFL_INRAM))
                 {
                     if (search::Matches (M, (SearchField) field, needle)) ids.push_back (id);
-                    M->Flush ();
-                    continue;
+                    return;
                 }
-            }
-            std::string raw, flags;
-            if (Handler->ExportRaw ((char *) id.c_str(), raw, flags))
-            {
-                if (search::Matches (M, (SearchField) field, needle, &raw)) ids.push_back (id);
-            }
-            else
-            {
-                // Headers only (text never fetched): the headers still count
-                // for Anywhere.
-                std::string none;
-                if (field == SEARCH_ANYWHERE && search::Matches (M, SEARCH_ANYWHERE, needle, &none)) ids.push_back (id);
-                ++unread;
-            }
+                // The text from the store, freed again afterwards; else the
+                // original (Maildir, MH), read without marking it read.
+                if ((M->Flags & MMFL_HAVEBODY) && (M->Flags & MMFL_ONDISK))
+                {
+                    M->LoadBody ();
+                    if (M->Flags & MMFL_INRAM)
+                    {
+                        if (search::Matches (M, (SearchField) field, needle)) ids.push_back (id);
+                        M->Flush ();
+                        return;
+                    }
+                }
+                std::string raw, flags;
+                if (Handler->ExportRaw ((char *) id.c_str(), raw, flags))
+                {
+                    if (search::Matches (M, (SearchField) field, needle, &raw)) ids.push_back (id);
+                }
+                else
+                {
+                    // Headers only (text never fetched): the headers still count
+                    // for Anywhere.
+                    std::string none;
+                    if (field == SEARCH_ANYWHERE && search::Matches (M, SEARCH_ANYWHERE, needle, &none)) ids.push_back (id);
+                    ++unread;
+                }
+        };
+        for (const std::string &id : cand)
+        {
+            Lock->LockRW();
+            if (MailMessage *M = (MailMessage *) Root->Find ((char *) id.c_str())) one (M, id);
+            Lock->UnlockRW();
         }
         if (unread)
             note = std::to_string (unread) + (unread == 1 ? " message has" : " messages have") +

@@ -60,6 +60,9 @@ class MailBox
 		
 		MailView			*GetView (const char *);
 		MailMessage			*Find (char *);
+		// Whether the message is here, with its text, and whether a copy
+		// waits for its original text (read under the lock; Hawthorn).
+		bool				 Probe (const char *, bool &have, bool &capture);
 		void				 LoadMailBox();
 		void				 SaveMailBox();
 		void				 Quit();

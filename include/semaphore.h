@@ -1,7 +1,14 @@
 #ifndef _SEMAPHORE_H
 #define _SEMAPHORE_H 1
 #include <pthread.h>
+#include <atomic>
+#include <thread>
 
+// A reader/writer lock (LockR/LockRW) and, separately, a plain mutex
+// (LockOnce). Neither is recursive for writing. Hawthorn: the R/W lock is the
+// system's pthread_rwlock; 0.7.3's own lock slept in a loop whose sleep grew
+// with every wait and never shrank, so the program froze more and more the
+// longer it ran.
 class ASemaphore
 {
 	public:
@@ -19,22 +26,19 @@ class ASemaphore
 		void				 UnlockRW (void);
 		void				 RelockRW (void);
 		void				 RelockR (void);
+		// True when the calling thread holds the write lock (for code that
+		// can run both with and without it, such as MailBox::GrimReaper).
+		bool				 WrittenByMe (void) const;
 		
 	private:
-		pthread_mutexattr_t	*attr;
-		pthread_mutex_t		*mutex;
+		void				 Init (const char *);
+		pthread_mutex_t		 mutex;
+		pthread_rwlock_t	 rwlock;
 		const char			*debugname;
-		
-		int					 Status;
-		int					 Numlocks;
-		int					 timewait;
-		const char			*lockers[16];
+		std::atomic<std::thread::id> writer;
 
-	#ifdef THREADTRAP
-		time_t				 lastcollision;
-		int					 collisions;
-		void				 Collide (void);
-	#endif
+		ASemaphore (const ASemaphore &) = delete;
+		ASemaphore &operator= (const ASemaphore &) = delete;
 };
 
 #define LOCK_NONE			0x00

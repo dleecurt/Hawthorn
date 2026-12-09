@@ -338,7 +338,7 @@ IMAP4Handler::IMAP4Handler (MailBox *_Parent, Var *_Parameters)
 	ConnectionOpen = 0;
 	Imap = NULL;
 	Net = new NetStream;
-	Net->Cancelled = [this]() { return Parent->ToCollector->UrgentPending; };
+	Net->Cancelled = [this]() -> bool { return Parent->ToCollector->UrgentPending; };
 	Parent->ToCollector->AddPriorityClass (CLASS_GETBODY);
 }
 
@@ -1341,19 +1341,17 @@ bool IMAP4Handler::SyncFolder (int jid, const Folder &f, size_t index, size_t co
 			++got;
 			std::string id = MakeMsgID (st.Hash, validity, m.Uid);
 			st.Uids.insert (m.Uid);
-			if (Parent->Have (&id[0])) continue;
-
 			std::string head = local_text (m.Section ? m.Section : "", m.Section ? m.SectionLen : 0);
 			while (!head.empty () && head.back () == '\n') head.pop_back ();
 			head += '\n';
+			// Hawthorn: made and filed under the write lock, so that the
+			// window cannot remove or expire messages while this one goes
+			// into the index.
+			Parent->Lock->LockRW ();
+			if (Parent->Root->Find (&id[0])) { Parent->Lock->UnlockRW (); continue; }
 			MailMessage *M = new MailMessage (Parent, id.c_str ());
-			if (front)
-			{
-				// Saved (and so shown after a restart) in UID order too.
-				Parent->Lock->LockRW ();
-				M->ChainToFront ();
-				Parent->Lock->UnlockRW ();
-			}
+			// Saved (and so shown after a restart) in UID order too.
+			if (front) M->ChainToFront ();
 			M->ProcessHeaders (&head[0]);
 			M->ReceiveDate = m.Internal ? m.Internal : time (NULL);
 			if (!*M->Header ("Date"))
@@ -1374,14 +1372,12 @@ bool IMAP4Handler::SyncFolder (int jid, const Folder &f, size_t index, size_t co
 			++added;
 			// Older mail is shown when the folder is redrawn after the batch;
 			// the window adds announced messages at the end of the list.
-			if (front) continue;
-
-			Parent->Lock->LockRW ();
-			for (int j = 0; j < M->Subscribers->Count (); ++j)
-			{
-				ViewListNode *VLN = M->Subscribers->Get (j);
-				if (VLN) Parent->ToUI->PostMessage (CLASS_NEWARTICLE, NO_SUBCLASS, VLN->View->Name, M->MsgID);
-			}
+			if (!front)
+				for (int j = 0; j < M->Subscribers->Count (); ++j)
+				{
+					ViewListNode *VLN = M->Subscribers->Get (j);
+					if (VLN) Parent->ToUI->PostMessage (CLASS_NEWARTICLE, NO_SUBCLASS, VLN->View->Name, M->MsgID);
+				}
 			Parent->Lock->UnlockRW ();
 		}
 		// The data the list pointed into.
@@ -1445,8 +1441,9 @@ bool IMAP4Handler::SyncFlags (const Folder &f, FolderState &st, uint64_t since, 
 		Fetched m = pick_apart ((struct mailimap_msg_att *) clist_content (it));
 		if (!m.Uid || !m.HaveFlags || !st.Uids.count (m.Uid)) continue;
 		std::string id = MakeMsgID (st.Hash, st.Validity, m.Uid);
-		MailMessage *M = Parent->Find (&id[0]);
-		if (!M) continue;
+		Parent->Lock->LockR ();
+		MailMessage *M = (MailMessage *) Parent->Root->Find (&id[0]);
+		if (!M) { Parent->Lock->UnlockR (); continue; }
 		auto pend = Pending.find (id);
 		auto mine = [&](char c) { return pend != Pending.end () && pend->second.count (c); };
 
@@ -1465,6 +1462,7 @@ bool IMAP4Handler::SyncFlags (const Folder &f, FolderState &st, uint64_t since, 
 			M->Envelope->SetInt (ENVELOPE_I_FLAGS, now);
 			++changed;
 		}
+		Parent->Lock->UnlockR ();
 	}
 	if (res) mailimap_fetch_list_free (res);
 	return true;
@@ -1477,8 +1475,9 @@ bool IMAP4Handler::QueueFlag (const char *msgid, char letter, bool on)
 	std::string hash;
 	uint32_t v, u;
 	if (!strchr ("SFRP", letter) || !SplitMsgID (msgid, hash, v, u)) return false;
-	MailMessage *M = Parent->Find ((char *) msgid);
-	if (!M) return false;
+	Parent->Lock->LockR ();
+	MailMessage *M = (MailMessage *) Parent->Root->Find ((char *) msgid);
+	if (!M) { Parent->Lock->UnlockR (); return false; }
 	bool changed = false;
 	if (letter == 'S')
 	{
@@ -1492,6 +1491,7 @@ bool IMAP4Handler::QueueFlag (const char *msgid, char letter, bool on)
 		changed = now != old;
 		M->Envelope->SetInt (ENVELOPE_I_FLAGS, now);
 	}
+	Parent->Lock->UnlockR ();
 	if (changed) Parent->ToUI->PostMessage (CLASS_NEWFOLDER, NO_SUBCLASS, Parent->Name, "");
 	Pending[msgid][letter] = on;
 	return true;
@@ -2276,8 +2276,8 @@ void IMAP4Handler::ServiceBodies (int jid)
 	bool opened = false;
 	while (!Broken && Parent->ToCollector->PriorityPending && (M = Parent->ToCollector->GetNextMessage (CLASS_GETBODY)))
 	{
-		MailMessage *X = Parent->Find (M->Message->Get (0));
-		bool have = X && (X->Flags & MMFL_HAVEBODY);
+		bool have, capture;
+		Parent->Probe (M->Message->Get (0), have, capture);
 		if (FetchBody (M->Message->Get (0), jid) && !have && QueueFlag (M->Message->Get (0), 'S', true)) opened = true;
 		Parent->ToUI->PostMessage (CLASS_GOTBODY, NO_SUBCLASS, M->Message->Get (0));
 		delete M;
@@ -2307,10 +2307,11 @@ void IMAP4Handler::BodyProgress (size_t current, size_t maximum, void *context)
 // has its text (now or already).
 bool IMAP4Handler::FetchBody (const char *msgid, int jid)
 {
-	MailMessage *X = Parent->Find ((char *) msgid);
-	if (!X) return true;
-	bool have = X->Flags & MMFL_HAVEBODY;
-	if (have && !X->CaptureRaw) return true;
+	// Hawthorn: the message is only looked at under the lock; the window
+	// can delete it while its text is on the way.
+	bool have, capture;
+	if (!Parent->Probe (msgid, have, capture)) return true;
+	if (have && !capture) return true;
 
 	std::string hash, server;
 	uint32_t validity = 0, uid = 0;
@@ -2375,21 +2376,21 @@ bool IMAP4Handler::FetchBody (const char *msgid, int jid)
 	// There after all: known here again.
 	if (State[server].Validity == validity) State[server].Uids.insert (uid);
 
-	X = Parent->Find ((char *) msgid);		// still here?
-	if (!X) return true;
-	if (X->CaptureRaw)
-	{
-		*X->CaptureRaw = text;
-		if (have) return true;
-	}
-	// The whole header replaces the few fields fetched for the list.
-	std::string *capture = X->CaptureRaw;
-	X->CaptureRaw = NULL;
 	std::vector<char> buf (text.begin (), text.end ());
 	buf.push_back (0);
-	X->ProcessMessage (buf.data ());
-	X->CaptureRaw = capture;
-	X->StoreFile ();
+	Parent->Lock->LockRW ();
+	MailMessage *X = (MailMessage *) Parent->Root->Find ((char *) msgid);		// still here?
+	if (X && X->CaptureRaw) *X->CaptureRaw = text;
+	if (X && !(X->Flags & MMFL_HAVEBODY))
+	{
+		// The whole header replaces the few fields fetched for the list.
+		std::string *keep = X->CaptureRaw;
+		X->CaptureRaw = NULL;
+		X->ProcessMessage (buf.data ());
+		X->CaptureRaw = keep;
+		X->StoreFile ();
+	}
+	Parent->Lock->UnlockRW ();
 	return true;
 }
 
@@ -2407,15 +2408,13 @@ void IMAP4Handler::NotOnServer (const char *msgid, const std::string &server, ui
 
 void IMAP4Handler::GetBody (char *msgid)
 {
-	MailMessage *X = Parent->Find (msgid);
-	if (!X) return;
-	bool have = X->Flags & MMFL_HAVEBODY;
-	if (have && !X->CaptureRaw) return;
+	bool have, copy;
+	if (!Parent->Probe (msgid, have, copy)) return;
+	if (have && !copy) return;
 	if (!StateLoaded) LoadState ();
 	// Only the original for a copy: there is a local one to fall back on.
 	Quiet = have;
 	int jid = JOBQ.NewJob (Parent->Name);
-	bool copy = X->CaptureRaw != NULL;
 	if (Session (jid))
 	{
 		if (FetchBody (msgid, jid) && !have && !Broken)

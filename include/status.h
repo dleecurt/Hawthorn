@@ -4,6 +4,7 @@
 #include <time.h>
 #include <sys/types.h>
 #include "semaphore.h"
+#include <string>
 
 class MailJob
 {
@@ -28,10 +29,8 @@ class JobList
 		int					 NewJob (const char *);
 		void				 EndJob (int);
 
-		const char			*Owner (int);
-
 		void				 Stat (int, const char *);
-		const char			*Stat (int);
+		bool				 Snapshot (int, std::string &owner, std::string &stat, int &progress, int &xfer, time_t &started);
 
 		void				 Progress (int, int);
 		int					 Progress (int);
