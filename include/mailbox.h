@@ -2,6 +2,8 @@
 #define _MAILBOX_H 1
 
 #include <string>
+#include <atomic>
+#include <thread>
 #include "wordlist.h"
 #include "var.h"
 #include "mailerthread.h"
@@ -20,7 +22,9 @@ extern StorageList STORAGE;
   #include <gdbm.h>
 #endif
 
-#define MBOX_MAXMEM (256*1024)
+#ifndef MBOX_MAXMEM
+#define MBOX_MAXMEM (256*1024)	// message text kept in memory per mailbox
+#endif
 
 class MailBox
 {
@@ -72,6 +76,13 @@ class MailBox
 		void				 RemoveMessage (MailMessage *);
 
         void                 GrimReaper (void);
+        // A message the mail thread has just made and filed: its text is
+        // written out and dropped from memory if the mailbox uses too much
+        // (Hawthorn; call with the write lock held).
+        void                 ReapNew (MailMessage *);
+        // The window's thread: the only one that frees other messages'
+        // text, since it reads messages without the lock.
+        static std::thread::id UIThread;
 
 		int				 	 Open;
 		
@@ -82,7 +93,7 @@ class MailBox
 		ITCPipe				*ToUI;
 		Scheduler			*Schedule;
 
-		unsigned long		 MemoryUsage;
+		std::atomic<unsigned long> MemoryUsage;	// changed by both threads
 		int					 Count;
 		int					 NewCount;
 		char				*Name;

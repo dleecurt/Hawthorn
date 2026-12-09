@@ -1368,6 +1368,7 @@ bool IMAP4Handler::SyncFolder (int jid, const Folder &f, size_t index, size_t co
 								 (m.Forwarded ? EFLAG_PASSED : 0));
 			M->AtFront = front;
 			Parent->Deliver (M);
+			Parent->ReapNew (M);
 			M->AtFront = false;
 			++added;
 			// Older mail is shown when the folder is redrawn after the batch;

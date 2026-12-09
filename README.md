@@ -1116,6 +1116,19 @@ See the git history for details. In summary:
     into the values: the name column is as wide as the longest name of
     the message, up to a third of the window, and a name longer than that
     is cut off with "…".
+  - 1.0.0-rc4: fixes from a check for buffer overruns and thread races
+    (with AddressSanitizer and ThreadSanitizer). Forwarding a message
+    with a line over 4 KB overflowed a buffer; the status line could
+    overflow with several mailboxes checking at once; long IMAP folder
+    names were cut short, so folder commands could act on another
+    folder. The window no longer freezes more and more during a long
+    session (the mailbox lock's waits grew without limit; it is now the
+    system's reader/writer lock). Deleting a message while its text was
+    downloading, or while it was being sent from the outbox, could crash;
+    new mail is now filed under the mailbox lock, and only the window
+    drops other messages' text from memory. Settings and job status are
+    safe to read while they change, and quitting or starting can no
+    longer wait for ever for a thread that has already finished.
 
 ## Reporting bugs
 

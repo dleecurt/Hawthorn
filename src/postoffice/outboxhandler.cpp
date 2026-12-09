@@ -68,8 +68,8 @@ static Var *identity_for (const char *mailfrom, std::string &name)
 // Bcc stays in the copy, as a record of who got it.
 // mime_type: the Content-Type of a multipart body (a message with
 // attachments), which then replaces the message's own content headers.
-static void save_sent_copy (MailBox *Parent, MailMessage *M, const char *mailfrom, const char *body,
-							const std::string &mime_type)
+static void save_sent_copy (MailBox *Parent, WordList *Names, WordList *Values, const char *msgid,
+							const char *mailfrom, const char *body, const std::string &mime_type)
 {
 	std::string idname;
 	Var *I = identity_for (mailfrom, idname);
@@ -88,16 +88,16 @@ static void save_sent_copy (MailBox *Parent, MailMessage *M, const char *mailfro
 	}
 	std::string raw;
 	bool have_id = false;
-	for (int i = 0; i < M->HeaderNames->Count; ++i)
+	for (int i = 0; i < Names->Count; ++i)
 	{
-		const char *n = M->HeaderNames->Get (i);
+		const char *n = Names->Get (i);
 		if (strcasecmp (n, "Message-ID") == 0) have_id = true;
 		if (!mime_type.empty () && (strcasecmp (n, "Content-Type") == 0 || strcasecmp (n, "MIME-Version") == 0 ||
 									strcasecmp (n, "Content-Transfer-Encoding") == 0))
 			continue;
-		raw += std::string (n) + ": " + M->HeaderValues->Get (i) + "\n";
+		raw += std::string (n) + ": " + Values->Get (i) + "\n";
 	}
-	if (!have_id) raw += std::string ("Message-ID: ") + M->MsgID + "\n";
+	if (!have_id) raw += std::string ("Message-ID: ") + msgid + "\n";
 	if (!mime_type.empty ()) raw += "MIME-Version: 1.0\nContent-Type: " + mime_type + "\n";
 	raw += "\n";
 	raw.append (body, strlen (body));
@@ -353,8 +353,14 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 			JOBQ.Progress (jid, (100*i)/Q->Count());
             Parent->ToUI->PostMessage (CLASS_STATUS, NO_SUBCLASS, "");
 
+			// Hawthorn: each message is read under the write lock, which is
+			// let go while it is sent; the window may delete it meanwhile, so
+			// it is looked up again afterwards.
+			Parent->Lock->LockRW();
 			M = Q->GetMessage (i);
 			Q->DoneWithMessage();
+			if (!M) { Parent->Lock->UnlockRW(); continue; }
+			std::string msgid = M->MsgID;
 			dprintf ("message %s\n", M->MsgID);
 			RCPT = new WordList;
 
@@ -405,7 +411,9 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 			// body, whose Content-Type (with the boundary) replaces the
 			// message's own content headers.
 			std::string mime_body, mime_type;
-			char *send_body = P ? P->Contents : NULL;
+			// A copy: the message may be gone by the time it is sent.
+			std::string plain_body = P && P->Contents ? P->Contents : "";
+			char *send_body = P ? &plain_body[0] : NULL;
 			if (P && M->Count > 1)
 			{
 				mime_body = mime_multipart_body (M, mime_type);
@@ -436,41 +444,50 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 					JOBQ.Stat (jid, "Sending message from queue...");
 					Parent->ToUI->PostMessage (CLASS_STATUS, NO_SUBCLASS, "");
 					std::string err;
-					SendOutcome how = deliver_message (Parent, HeaderNames, HeaderValues, mailfrom, RCPT, send_body, err);
 					std::string subject = M->Header ("Subject") ? mailheaders::Decode (M->Header ("Subject")) : "";
 					std::string what = "\"" + subject + "\"";
-					Q->DoneWithMessage();
+					WordList OrigNames (M->HeaderNames), OrigValues (M->HeaderValues);
+					Parent->Lock->UnlockRW();
+					SendOutcome how = deliver_message (Parent, HeaderNames, HeaderValues, mailfrom, RCPT, send_body, err);
+					if (how == SEND_OK)
+						save_sent_copy (Parent, &OrigNames, &OrigValues, msgid.c_str (), mailfrom, send_body, mime_type);
+					Parent->Lock->LockRW();
+					M = (MailMessage *) Parent->Root->Find ((char *) msgid.c_str ());		// still here?
+					// Deleted while it was being sent: in the queue no more.
+					bool gone = !M;
+					if (gone) --i;
 					switch (how)
 					{
 						case SEND_OK:
-							save_sent_copy (Parent, M, mailfrom, send_body, mime_type);
 							sent = true;
-							retries.erase (M->MsgID);
-							forget_reports (M->MsgID);
-							move_message (Parent, Q, Q->Next, M);
-							--i;
+							retries.erase (msgid);
+							forget_reports (msgid.c_str ());
+							if (!gone)
+							{
+								move_message (Parent, Q, Q->Next, M);
+								--i;
+							}
 							break;
 
 						case SEND_STOPPED:
 							// Stop: nothing more this round, and this message
 							// waits for a check the user starts.
 							stopped = true;
-							retries[M->MsgID].Held = true;
+							retries[msgid].Held = true;
 							break;
 
 						case SEND_LATER:
 						{
-							RetryState &st = retries[M->MsgID];
+							RetryState &st = retries[msgid];
 							if (!st.First) st.First = now;
 							++st.Tries;
 							st.Held = false;
 							if (now - st.First >= GIVE_UP)
 							{
-								retries.erase (M->MsgID);
-								forget_reports (M->MsgID);
+								retries.erase (msgid);
+								forget_reports (msgid.c_str ());
 								moved = true;
-								move_message (Parent, Q, drafts, M);
-								--i;
+								if (!gone) { move_message (Parent, Q, drafts, M); --i; }
 								Parent->ToUI->PostMessage (CLASS_ERROR, SUB_ERROR_CRITICAL, "Outbox",
 									("The message " + what + " could not be sent for three days and was moved to"
 									 " OutBox \xe2\x86\x92 Drafts. The last try failed: " + err).c_str ());
@@ -478,7 +495,7 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 							}
 							time_t delay = retry_delay (st.Tries);
 							st.Next = now + delay;
-							report (Parent, M->MsgID, err, "The message " + what + " stays in the outbox and is"
+							report (Parent, msgid.c_str (), err, "The message " + what + " stays in the outbox and is"
 									" tried again in " + when_text (delay) + " (or at Check Mail): " + err);
 							break;
 						}
@@ -486,17 +503,16 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 						case SEND_SETUP:
 							// Trying again will not help until the settings or
 							// the server change: wait for a check the user starts.
-							retries[M->MsgID].Held = true;
-							report (Parent, M->MsgID, err, "The message " + what + " stays in the outbox until"
+							retries[msgid].Held = true;
+							report (Parent, msgid.c_str (), err, "The message " + what + " stays in the outbox until"
 									" this is fixed; then use File \xe2\x86\x92 Check Mail: " + err);
 							break;
 
 						case SEND_MESSAGE:
-							retries.erase (M->MsgID);
-							forget_reports (M->MsgID);
+							retries.erase (msgid);
+							forget_reports (msgid.c_str ());
 							moved = true;
-							move_message (Parent, Q, drafts, M);
-							--i;
+							if (!gone) { move_message (Parent, Q, drafts, M); --i; }
 							if (redirect)
 								// The server may refuse a From line that is not the
 								// user's own (the original sender's, kept by Redirect).
@@ -531,6 +547,7 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 					("The message \"" + subject + "\" has no recipients (To, CC or BCC) and was moved to"
 					 " OutBox \xe2\x86\x92 Drafts.").c_str ());
 			}
+			Parent->Lock->UnlockRW();
 			delete (RCPT);
 			delete (HeaderNames);
 			delete (HeaderValues);
@@ -544,12 +561,14 @@ void OutBoxHandler::CheckGroup (const char */*groupname*/)
 		for (auto it = retries.begin (); it != retries.end ();)
 		{
 			bool queued = false;
+			Parent->Lock->LockR();
 			for (int k = 0; k < Q->Count () && !queued; ++k)
 			{
 				MailMessage *X = Q->GetMessage (k);
 				Q->DoneWithMessage ();
 				if (X && it->first == X->MsgID) queued = true;
 			}
+			Parent->Lock->UnlockR();
 			it = queued ? std::next (it) : retries.erase (it);
 		}
 	save_retries (Parent, retries);

@@ -185,11 +185,16 @@ void MailMessage::LoadHeaders (void)
 
 	dprintf ("mailmessage(%s)::loadheaders()\n", MsgID);
 
-	if (!Parent->DB->Retrieve (this))
+	// Hawthorn: under the mailbox's write lock (taken here unless the caller
+	// holds it), so that the window and a mail thread do not both load it.
+	bool mine = Parent->Lock->WrittenByMe ();
+	if (!mine) Parent->Lock->LockRW ();
+	if (!HeaderNames->Count && !Parent->DB->Retrieve (this))
 	{
 		if (Flags & MMFL_ONDISK) Flags -= MMFL_ONDISK;
 		if (Flags & MMFL_HAVEBODY) Flags -= MMFL_HAVEBODY;
 	}
+	if (!mine) Parent->Lock->UnlockRW ();
 }
 
 #define BADFILECHARS "!'`\"$&*?#%()[]\\/|{};:="
@@ -281,6 +286,10 @@ void MailMessage::Flush (void)
 
 void MailMessage::LoadBody (void)
 {
+	if (Flags & MMFL_INRAM) return;
+	// Hawthorn: under the write lock, as LoadHeaders.
+	bool mine = Parent->Lock->WrittenByMe ();
+	if (!mine) Parent->Lock->LockRW ();
 	if ( ! (Flags & MMFL_INRAM) )
 	{
 		if (!Parent->DB->Retrieve (this))
@@ -293,6 +302,7 @@ void MailMessage::LoadBody (void)
 			Flags |= MMFL_INRAM;
 		}
 	}
+	if (!mine) Parent->Lock->UnlockRW ();
 }
 
 void MailMessage::ProcessMessage (char *Message)

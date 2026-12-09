@@ -57,16 +57,15 @@ void MailBox::RunFetchCommand (bool automatic)
 
 void MailerThread::Run (void *data)
 {
-	pthread_t *id = new pthread_t;
+	pthread_t id;
 	if (!Started)
 	{
-		if (pthread_create (id, NULL, &MailerMain, data))
-		{
-			ThreadID = *id;
-			Started = 1;
-			
-			//pthread_detach (ThreadID);
-		}
+		// Hawthorn: set before the thread starts, so that quitting waits for
+		// a thread that has not got going yet (0.7.3 set it only when the
+		// thread could not be made, which left quitting waiting for ever).
+		Started = 1;
+		if (pthread_create (&id, NULL, &MailerMain, data) == 0) ThreadID = id;
+		else Started = 0;
 	}
 }
 

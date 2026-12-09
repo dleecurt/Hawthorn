@@ -905,6 +905,7 @@ int main (int argc, char *argv[])
 {
 	__ARGC = argc;
 	__ARGV = argv;
+	MailBox::UIThread = std::this_thread::get_id ();
 	
 	char buf[512];
 	Fl_Toggle_Tree *o;

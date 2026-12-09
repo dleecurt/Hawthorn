@@ -640,11 +640,16 @@ void MailBox::Deliver (MailMessage *M)
     }
 }
 
+std::thread::id MailBox::UIThread;
+
 void MailBox::GrimReaper (void)
 {
     if (!Root) return;
-    // Hawthorn: also called by code that holds the write lock already
-    // (creating or filling in a message on the mail thread).
+    // Hawthorn: only on the window's thread. The window reads messages
+    // without the lock, so the mail thread dropping another message's text
+    // could free what the window was reading (a mail thread drops only the
+    // messages it has just made; see ReapNew).
+    if (std::this_thread::get_id () != UIThread) return;
     bool mine = Lock->WrittenByMe ();
     if (!mine) Lock->LockRW();
         MailMessage *V = (MailMessage *) Root->BNext;
@@ -863,6 +868,11 @@ MailMessage *MailBox::Find (char *msgid)
     MailMessage *M = (MailMessage *) Root->Find (msgid);
     Lock->UnlockR();
     return M;
+}
+
+void MailBox::ReapNew (MailMessage *M)
+{
+    if (M && MemoryUsage > MBOX_MAXMEM && (M->Flags & MMFL_INRAM)) M->Flush ();
 }
 
 bool MailBox::Probe (const char *msgid, bool &have, bool &capture)
@@ -1274,6 +1284,11 @@ void MailBox::Search (int field, const char *text, const char *folder)
         // room by flushing others).
         auto one = [&](MailMessage *M, const std::string &id)
         {
+                // Hawthorn: the window loads a message's headers before it
+                // reads it, so one without them is not in use there and its
+                // text can be dropped again afterwards; one with them is left
+                // as it is (the window may be reading it).
+                bool untouched = M->HeaderNames->Count == 0;
                 // Headers are read from the store when a message is first shown;
                 // until then From, To and Subject are not in memory.
                 if (field != SEARCH_BODY && M->HeaderNames->Count == 0) M->LoadHeaders ();
@@ -1291,7 +1306,7 @@ void MailBox::Search (int field, const char *text, const char *folder)
                     if (M->Flags & MMFL_INRAM)
                     {
                         if (search::Matches (M, (SearchField) field, needle)) ids.push_back (id);
-                        M->Flush ();
+                        if (untouched) M->Flush ();
                         return;
                     }
                 }

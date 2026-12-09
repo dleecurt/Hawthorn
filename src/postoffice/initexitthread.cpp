@@ -58,18 +58,7 @@ ExitThread::~ExitThread (void)
 
 void ExitThread::Run (void *arg)
 {
-	Box = (MailBox *) arg;
-	pthread_t *id = new pthread_t;
-	if (!Started)
-	{
-		Quit = false;
-		if (!pthread_create (id, NULL, &ExitMain, (void *) this))
-		{
-			pthread_detach (*id);
-			ThreadID = *id;
-			Started = 1;
-		}
-	}
+	Run (arg, false);
 }
 
 void ExitThread::Run (void *arg, bool q)

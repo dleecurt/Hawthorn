@@ -227,6 +227,7 @@ void LocalMailHandler::CheckGroup (const char */*groupname*/)
 		ApplyFlags (M, f);
 		M->ReceiveDate = delivered;
 		Parent->Deliver (M);
+		Parent->ReapNew (M);
 		++added;
 
 		for (int j = 0; j < M->Subscribers->Count(); ++j)

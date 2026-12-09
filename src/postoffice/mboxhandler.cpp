@@ -70,11 +70,13 @@ void MBoxHandler::CloseConnection (void)
 // (to copy it into a Maildir exactly).
 void MBoxHandler::GetBody (char *msgid)
 {
-	MailMessage *M = Parent->Find (msgid);
-	if (!M) return;
 	WordList *MBFiles = Parameters->Get_wordlist ("files");
-	for (int ix = 0; ix < MBFiles->Count; ++ix)
-		if (MBStorage[ix] && MBStorage[ix]->Retrieve (M)) return;
+	// Hawthorn: looked up and read under the write lock.
+	Parent->Lock->LockRW();
+	if (MailMessage *M = (MailMessage *) Parent->Root->Find (msgid))
+		for (int ix = 0; ix < MBFiles->Count; ++ix)
+			if (MBStorage[ix] && MBStorage[ix]->Retrieve (M)) break;
+	Parent->Lock->UnlockRW();
 }
 
 // The groupname is irrelevant. All mbox-files will be queried when this method is called.
@@ -103,14 +105,18 @@ void MBoxHandler::CheckGroup (const char */*groupname*/)
 		while ((N) && (N != MBStorage[ix]->Root))
 		{
 			dprintf ("[mboxhandler] checking message %s\n", N->BKey);
-			if (!Parent->Have (N->BKey))
+			// Hawthorn: made and filed under the write lock.
+			Parent->Lock->LockRW();
+			if (!Parent->Root->Find (N->BKey))
 			{
 				M = new MailMessage (Parent, N->BKey);
 				MBStorage[ix]->Retrieve (M);
 				Parent->Deliver (M);
+				Parent->ReapNew (M);
 				Announce (M);
 				M = NULL;
 			}
+			Parent->Lock->UnlockRW();
 			N = (StorageNode *) N->BNext;
 		}
 		

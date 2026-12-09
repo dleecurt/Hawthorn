@@ -418,6 +418,7 @@ void POP3Handler::CheckGroup (const char * /*groupname*/)
 			// Kept locally even when it is gone from the server.
 			if (deletemail) X->Flags |= MMFL_ORIGINAL;
 			Parent->Deliver (X);
+			Parent->ReapNew (X);
 			for (int j = 0; j < X->Subscribers->Count(); ++j)
 			{
 				ViewListNode *VLN = X->Subscribers->Get (j);
