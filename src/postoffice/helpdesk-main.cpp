@@ -1481,7 +1481,21 @@ void addheader (const char *headername, const char *headervalue)
 // RETURNS		Function returns no data.
 //===============================================================================
 
+static void displaymessage_locked (MailMessage *);
+
+// Hawthorn: the message is shown under its mailbox's write lock, so that a
+// mail thread cannot change its headers or text while they are drawn.
 void displaymessage (MailMessage *M)
+{
+	if (!M) return;
+	ASemaphore *L = M->Parent->Lock;
+	bool mine = L->WrittenByMe ();
+	if (!mine) L->LockRW ();
+	displaymessage_locked (M);
+	if (!mine) L->UnlockRW ();
+}
+
+static void displaymessage_locked (MailMessage *M)
 {
 	char			 buf[514];
 	char			*body;
@@ -1798,7 +1812,9 @@ void displaymessage (MailMessage *M)
 
 					int jid = JOBQ.NewJob ("Decode");
 					JOBQ.Stat (jid, "Decoding attachments");
-					update_status(); Fl::wait (0.05);
+					// Hawthorn: drawn, not waited for: waiting handles clicks,
+					// and Delete could free the message being shown.
+					update_status(); Fl::flush ();
 					if (uuencoded)
 					{
 						unsigned char *uu = (unsigned char *) strstr (P->Contents, "begin");
@@ -1840,7 +1856,7 @@ void displaymessage (MailMessage *M)
 								if (!(y & 0x0f))
 								{
 									JOBQ.Progress (jid, (100 * y) / ih);
-									update_status(); Fl::wait (0.01);
+									update_status(); Fl::flush ();
 								}
 							}
 							mdi_views[mdi_current]->add_bitmap (bitmap, iw, ih);

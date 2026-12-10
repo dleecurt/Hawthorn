@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include "var.h"
+#include <string>
 #include "reg.h"
 #include "wordlist.h"
 #include "checksum.h"
@@ -102,60 +103,54 @@ void Var::Load (const char *fname)
 	}
 }
 
+// Hawthorn: lines, names and values of any length (0.7.3 read lines in
+// 1 KB pieces into fixed buffers, which a long name or value overran).
+static bool read_line (FILE *F, std::string &line)
+{
+	line.clear ();
+	int ch;
+	while ((ch = getc (F)) != EOF)
+	{
+		if (ch == '\n') return true;
+		line += (char) ch;
+	}
+	return !line.empty ();
+}
+
 void Var::Load (FILE *F)
 {
-	char Buffer[1024];
-	char Name[256], Value[768];
-	int done=0;
-	int ps;
-	int ps2;
-	
-	while (!done)
+	std::string line;
+	while (read_line (F, line))
 	{
-		if (!fgets (Buffer, 1023, F) || feof (F)) done = 1;
-		else
+		const char *Buffer = line.c_str ();
+		if ((strchr (Buffer, '}') && !(strchr (Buffer, '\"')))) break;
+		else if (strchr (Buffer, '='))
 		{
-			
-			if ((strchr (Buffer, '}') && !(strchr (Buffer, '\"')))) done = 1;
-			else if (strchr (Buffer, '='))
-			{
-				ps = 0;
-				while ((Buffer[ps])&&(Buffer[ps]<=' ')) ++ps;
-				if (Buffer[ps])
-				{
-					ps2=0;
-					while ((Buffer[ps]) && (Buffer[ps] > ' ') && (Buffer[ps] != '=')) Name[ps2++] = Buffer[ps++];
-					Name[ps2] = 0;
-					
-					while (Buffer[ps] != '=') ++ps;
-					if (Buffer[ps] == '=') ++ps;
-					while ((Buffer[ps]) && (Buffer[ps] <= ' ')) ++ps;
-					if ((Buffer[ps]) && (Buffer[ps]=='\"')) ++ps;
-					ps2=0;
-					while ((Buffer[ps]) && (Buffer[ps]!='\"') && (Buffer[ps]>=' ')) Value[ps2++] = Buffer[ps++];
-					Value[ps2] = 0;
-					//printf ("setchar: %s = %s\n", Name, Value);
-					Set_char (Name, Value);
-				}
-			}
-			else if (strchr (Buffer, '{'))
-			{
-				// Hawthorn: the name is everything before the opening
-				// brace, so names may contain spaces (folders named after IMAP or Maildir folders).
-				ps = 0;
-				while ((Buffer[ps])&&(Buffer[ps]<=' ')) ++ps;
-				char *brace = strrchr (Buffer, '{');
-				int end = (int) (brace - Buffer);
-				while ((end > ps) && (Buffer[end-1] <= ' ')) --end;
-				ps2=0;
-				while ((ps < end) && (ps2 < (int) sizeof (Name) - 1)) Name[ps2++] = Buffer[ps++];
-				Name[ps2] = 0;
-				//printf ("new collection %s\n", Name);
-				Get_collection (Name)->Load (F);
-			}
+			size_t ps = 0, n = line.size ();
+			while (ps < n && (unsigned char) Buffer[ps] <= ' ') ++ps;
+			if (ps >= n) continue;
+			size_t start = ps;
+			while (ps < n && (unsigned char) Buffer[ps] > ' ' && Buffer[ps] != '=') ++ps;
+			std::string name = line.substr (start, ps - start);
+			while (ps < n && Buffer[ps] != '=') ++ps;
+			if (ps < n) ++ps;
+			while (ps < n && (unsigned char) Buffer[ps] <= ' ') ++ps;
+			if (ps < n && Buffer[ps] == '\"') ++ps;
+			start = ps;
+			while (ps < n && Buffer[ps] != '\"' && (unsigned char) Buffer[ps] >= ' ') ++ps;
+			Set_char (name.c_str (), line.substr (start, ps - start).c_str ());
+		}
+		else if (strchr (Buffer, '{'))
+		{
+			// Hawthorn: the name is everything before the opening
+			// brace, so names may contain spaces (folders named after IMAP or Maildir folders).
+			size_t ps = 0;
+			while (Buffer[ps] && (unsigned char) Buffer[ps] <= ' ') ++ps;
+			size_t end = strrchr (Buffer, '{') - Buffer;
+			while (end > ps && (unsigned char) Buffer[end-1] <= ' ') --end;
+			Get_collection (line.substr (ps, end - ps).c_str ())->Load (F);
 		}
 	}
-	//printf ("unbranch\n");
 }
 
 void Var::Save (const char *fname)

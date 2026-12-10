@@ -1129,6 +1129,16 @@ See the git history for details. In summary:
     drops other messages' text from memory. Settings and job status are
     safe to read while they change, and quitting or starting can no
     longer wait for ever for a thread that has already finished.
+  - 1.0.0-rc5: pressing Delete while a picture in a message was being
+    shown, or while a long folder list was being filled, could free what
+    was being drawn; clicks now wait until the drawing is done. A message
+    is shown under its mailbox's lock, so new mail arriving cannot change
+    it while it is drawn. A setting name or value longer than the
+    settings loader's buffers (256 and 768 bytes) overran them when the
+    settings were read; lines are now read whole. Setting names are no
+    longer cut off at 127 characters, so IMAP folders with long names no
+    longer share settings. An empty folder tree no longer crashes when
+    moving back through it.
 
 ## Reporting bugs
 

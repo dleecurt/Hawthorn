@@ -48,8 +48,13 @@ class Value
 		u_short			 Get_type (void);
 		class Var		*Get_collection (void);
 		
-		char			 Name[MAXVARNAMELEN];
+		// Hawthorn: as long as it needs to be (0.7.3 cut names off at
+		// MAXVARNAMELEN, so long folder names could share their settings).
+		char			*Name;
 		unsigned int	 Checksum;
+
+		Value (const Value &) = delete;
+		Value &operator= (const Value &) = delete;
 		
 		char			 Altered;
 		

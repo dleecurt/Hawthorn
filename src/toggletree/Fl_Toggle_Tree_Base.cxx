@@ -297,7 +297,7 @@ Fl_Toggle_Node_Base * Fl_Toggle_Tree_Base::traverse_backward() {
         }
       }
     }
-  } else {
+  } else if (t_current_) {   // Hawthorn: nothing to go back from in an empty tree
     t_current_ = t_current_->up_;
   }
   return t_current_;

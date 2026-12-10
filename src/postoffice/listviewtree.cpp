@@ -304,7 +304,9 @@ void update_folder (void)
 		// don't flood X with updates
 	
 		flip = (flip + 1) & 0xff;
-		if (!flip) Fl::wait (0.05);
+		// Hawthorn: drawn, not waited for (waiting handled clicks, so the
+		// list could be changed or refilled while it was being filled).
+		if (!flip) Fl::flush ();
 		
 		// Get the current message in the view
 		

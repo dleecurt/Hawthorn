@@ -30,7 +30,9 @@ static std::recursive_mutex value_text;
 
 Value::Value (const char *theName)
 {
-	snprintf (Name, sizeof (Name), "%s", theName ? theName : "");
+	if (!theName) theName = "";
+	Name = new char[strlen (theName) + 1];
+	strcpy (Name, theName);
 	Checksum = checksum (Name);
 	cValue = NULL;
 	sValue = 0;
@@ -53,6 +55,7 @@ Value::~Value (void)
 {
 
 	if (cValue) delete[] (cValue);
+	delete[] Name;
 	for (char *old : Retired) delete[] old;
 	for (WordList *old : RetiredLists) delete old;
 	if (wValue) delete (wValue);
@@ -67,7 +70,14 @@ void Value::Replace (char *text)
 
 void Value::Rename (const char *newName)
 {
-	snprintf (Name, sizeof (Name), "%s", newName ? newName : "");
+	if (!newName) newName = "";
+	char *name = new char[strlen (newName) + 1];
+	strcpy (name, newName);
+	std::lock_guard<std::recursive_mutex> hold (value_text);
+	// The old name is kept until the value goes (another thread may be
+	// comparing it).
+	Retired.push_back (Name);
+	Name = name;
 	Checksum = checksum (Name);
 }
 
