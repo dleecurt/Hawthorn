@@ -8,7 +8,6 @@
 #include "var.h"
 #include "mailerthread.h"
 #include "semaphore.h"
-#include "socketclasses.h"
 #include "mailmessage.h"
 #include "mailview.h"
 #include "mailhandler.h"

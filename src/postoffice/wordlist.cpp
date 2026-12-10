@@ -174,7 +174,9 @@ void WordList::MakeDB (const char *theLine)
 
 		while ((*tmp) &&(*tmp != '|'))
 		{
-			if (*tmp == '\\') ++tmp;
+			// Hawthorn: a backslash at the very end escapes nothing (0.7.3
+			// stepped over the end of the string here).
+			if ((*tmp == '\\') && tmp[1]) ++tmp;
 			++tmp;
 		}
 

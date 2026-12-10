@@ -402,8 +402,12 @@ void cb_markunread_m (Fl_Menu_ */*w*/, void */*d*/)
 	bool flags = currentmailbox->Handler && currentmailbox->Handler->KeepsFlags();
 	for (const std::string &id : ids)
 	{
-		if (MailMessage *M = currentmailbox->Find ((char *) id.c_str()))
+		// Hawthorn: under the write lock (a mail thread may be changing
+		// the flags too).
+		currentmailbox->Lock->LockRW();
+		if (MailMessage *M = (MailMessage *) currentmailbox->Root->Find ((char *) id.c_str()))
 			M->Envelope->SetInt (ENVELOPE_I_READ, 0);
+		currentmailbox->Lock->UnlockRW();
 		if (flags) currentmailbox->ToCollector->PostMessage (CLASS_SETFLAG, NO_SUBCLASS, id.c_str(), "-S");
 	}
 	refresh_folder();
@@ -469,11 +473,13 @@ void cb_mark (Fl_Button */*w*/, void */*d*/)
 	bool on = !(first && (first->Envelope->GetInt (ENVELOPE_I_FLAGS) & EFLAG_FLAGGED));
 	for (const std::string &id : ids)
 	{
-		if (MailMessage *M = currentmailbox->Find ((char *) id.c_str()))
+		currentmailbox->Lock->LockRW();		// as above
+		if (MailMessage *M = (MailMessage *) currentmailbox->Root->Find ((char *) id.c_str()))
 		{
 			int f = M->Envelope->GetInt (ENVELOPE_I_FLAGS);
 			M->Envelope->SetInt (ENVELOPE_I_FLAGS, on ? (f | EFLAG_FLAGGED) : (f & ~EFLAG_FLAGGED));
 		}
+		currentmailbox->Lock->UnlockRW();
 		currentmailbox->ToCollector->PostMessage (CLASS_SETFLAG, NO_SUBCLASS, id.c_str(), on ? "+F" : "-F");
 	}
 	refresh_folder();

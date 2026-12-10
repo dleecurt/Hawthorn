@@ -12,7 +12,6 @@
 #include "mailstorage.h"
 #include "semaphore.h"
 #include "wordlist.h"
-#include "socketclasses.h"
 
 namespace podb { class Connection; }
 

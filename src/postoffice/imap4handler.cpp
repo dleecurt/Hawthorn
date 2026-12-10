@@ -1442,9 +1442,9 @@ bool IMAP4Handler::SyncFlags (const Folder &f, FolderState &st, uint64_t since, 
 		Fetched m = pick_apart ((struct mailimap_msg_att *) clist_content (it));
 		if (!m.Uid || !m.HaveFlags || !st.Uids.count (m.Uid)) continue;
 		std::string id = MakeMsgID (st.Hash, st.Validity, m.Uid);
-		Parent->Lock->LockR ();
+		Parent->Lock->LockRW ();
 		MailMessage *M = (MailMessage *) Parent->Root->Find (&id[0]);
-		if (!M) { Parent->Lock->UnlockR (); continue; }
+		if (!M) { Parent->Lock->UnlockRW (); continue; }
 		auto pend = Pending.find (id);
 		auto mine = [&](char c) { return pend != Pending.end () && pend->second.count (c); };
 
@@ -1463,7 +1463,7 @@ bool IMAP4Handler::SyncFlags (const Folder &f, FolderState &st, uint64_t since, 
 			M->Envelope->SetInt (ENVELOPE_I_FLAGS, now);
 			++changed;
 		}
-		Parent->Lock->UnlockR ();
+		Parent->Lock->UnlockRW ();
 	}
 	if (res) mailimap_fetch_list_free (res);
 	return true;
@@ -1476,9 +1476,9 @@ bool IMAP4Handler::QueueFlag (const char *msgid, char letter, bool on)
 	std::string hash;
 	uint32_t v, u;
 	if (!strchr ("SFRP", letter) || !SplitMsgID (msgid, hash, v, u)) return false;
-	Parent->Lock->LockR ();
+	Parent->Lock->LockRW ();
 	MailMessage *M = (MailMessage *) Parent->Root->Find ((char *) msgid);
-	if (!M) { Parent->Lock->UnlockR (); return false; }
+	if (!M) { Parent->Lock->UnlockRW (); return false; }
 	bool changed = false;
 	if (letter == 'S')
 	{
@@ -1492,7 +1492,7 @@ bool IMAP4Handler::QueueFlag (const char *msgid, char letter, bool on)
 		changed = now != old;
 		M->Envelope->SetInt (ENVELOPE_I_FLAGS, now);
 	}
-	Parent->Lock->UnlockR ();
+	Parent->Lock->UnlockRW ();
 	if (changed) Parent->ToUI->PostMessage (CLASS_NEWFOLDER, NO_SUBCLASS, Parent->Name, "");
 	Pending[msgid][letter] = on;
 	return true;

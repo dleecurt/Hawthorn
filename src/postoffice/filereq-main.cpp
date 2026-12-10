@@ -232,18 +232,19 @@ void cb_freq_back (Fl_Button */*b*/, void */*v*/)
 void cb_freq_up (Fl_Button */*b*/, void */*v*/)
 {
 	WordList TR;
-	char     buf[256];
+	// Hawthorn: a string (0.7.3 built it in 256 bytes, which a long
+	// directory overran).
+	std::string buf;
 	TR.MakeGeneric ((char *) in_freq_dir->value(), '/');
 	if (TR.Count)
 	{
 		TR.Delete (TR.Count-1);
-		buf[0] = 0;
 		for (int i=0;i<TR.Count;++i)
 		{
-			strcat (buf, TR.Get(i));
-			if ((i+1) < TR.Count) strcat (buf, "/");
+			buf += TR.Get(i);
+			if ((i+1) < TR.Count) buf += "/";
 		}
-		in_freq_dir->value (buf);
+		in_freq_dir->value (buf.c_str ());
 		freq_update();
 	}
 }

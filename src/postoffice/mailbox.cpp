@@ -110,17 +110,16 @@ MailBox::MailBox (ITCPipe *ui, char *name)
         PREFROOT->Set_char ("prefix", DirectoryPrefix);
     }
 
-    char path[256];
     const char *HOME = getenv ("HOME");
 
     if (!HOME) HOME = "/tmp";
 
     if (stat (HOME, &mystat)==0)
     {
-        snprintf (path, sizeof (path), "%s/.hawthorn", HOME);
-        if (stat (path, &mystat)!=0)
+        std::string path = std::string (HOME) + "/.hawthorn";
+        if (stat (path.c_str (), &mystat)!=0)
         {
-            mkdir (path, 0700);
+            mkdir (path.c_str (), 0700);
         }
         if (stat (DirectoryPrefix, &mystat)!=0) mkdir (DirectoryPrefix, 0700);
     }
@@ -260,16 +259,15 @@ MailBox::MailBox (ITCPipe *ui)
     DirectoryPrefix = new char [strlen (HOME) + strlen ("/.hawthorn/.box") + strlen (Name) + 3];
     sprintf (DirectoryPrefix, "%s/.hawthorn/%s.box", HOME, Name);
 
-    char path[256];
 
     if (!HOME) HOME = "/tmp";
 
     if (stat (HOME, &mystat)==0)
     {
-        snprintf (path, sizeof (path), "%s/.hawthorn", HOME);
-        if (stat (path, &mystat)!=0)
+        std::string path = std::string (HOME) + "/.hawthorn";
+        if (stat (path.c_str (), &mystat)!=0)
         {
-            mkdir (path, 0700);
+            mkdir (path.c_str (), 0700);
         }
         if (stat (DirectoryPrefix, &mystat)!=0) mkdir (DirectoryPrefix, 0700);
     }
@@ -482,8 +480,9 @@ void MailBox::SaveMailBox (void)
 #endif
 
     struct stat mystat;
-    char path[256];
-	char oldpath[256];
+    // Hawthorn: paths of any length (0.7.3 used 256-byte buffers, which a
+    // long home directory or mailbox name overran).
+    std::string path, oldpath;
     const char *HOME = getenv ("HOME");
 
     if (!HOME) HOME = "/tmp";
@@ -492,34 +491,32 @@ void MailBox::SaveMailBox (void)
 
     if (stat (HOME, &mystat)==0)
     {
-        snprintf (path, sizeof (path), "%s/.hawthorn", HOME);
-        if (stat (path, &mystat)!=0)
+        path = std::string (HOME) + "/.hawthorn";
+        if (stat (path.c_str (), &mystat)!=0)
         {
-            mkdir (path, 0700);
+            mkdir (path.c_str (), 0700);
         }
-        strcat (path, "/");
-        strcat (path, Name);
-        strcat (path, ".box");
-        if (stat (path, &mystat)!=0) mkdir (path, 0700);
-		strcat (path, "/index");
+        path += std::string ("/") + Name + ".box";
+        if (stat (path.c_str (), &mystat)!=0) mkdir (path.c_str (), 0700);
+		path += "/index";
 		
 		// touch the original index file to ensure it exists.
 		
-		FILE *OLD = fopen_private (path, "a");
+		FILE *OLD = fopen_private (path.c_str (), "a");
 		if (!OLD)
 		{
-			eprintf ("could not touch %s\n", path);
+			eprintf ("could not touch %s\n", path.c_str ());
 			return;
 		}
 		fclose (OLD);
 		
-		strcpy (oldpath, path);
+		oldpath = path;
 		
 		// create the "index.new" file to dump the database to.
 		
-		strcat (path, ".new");
+		path += ".new";
 		
-        FILE *OUT = fopen_private (path, "w");
+        FILE *OUT = fopen_private (path.c_str (), "w");
         if (OUT)
         {
             MailMessage *M;
@@ -578,7 +575,7 @@ void MailBox::SaveMailBox (void)
 			// move the new file on top of the old one. Congratulations, your index
 			// dump is now atomical.
 			
-			rename (path, oldpath);
+			rename (path.c_str (), oldpath.c_str ());
 
 			// And the message texts with it: GDBM keeps recent writes in
 			// memory and syncs at most every 15 seconds on its own, so a

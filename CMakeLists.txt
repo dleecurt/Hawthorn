@@ -8,7 +8,7 @@ project(Hawthorn
 # Pre-release label ("-rc1", ...), empty for a final release. The full
 # version (PO_VERSION, e.g. 1.0.0-rc1) is what the program, the man page and
 # the release tag (v1.0.0-rc1) show; CMake's own version stays numeric.
-set(PO_VERSION_SUFFIX "-rc5")
+set(PO_VERSION_SUFFIX "-rc6")
 set(PO_VERSION "${PROJECT_VERSION}${PO_VERSION_SUFFIX}")
 
 include(GNUInstallDirs)
@@ -256,7 +256,7 @@ set(PO_GUI_SOURCES
 
 set(PO_BACKEND_SOURCES
   base64.cpp btree.cpp buffer.cpp ccache.cpp checksum.cpp chop.cpp
-  connection.cpp debug.cpp eaddr.cpp encode.cpp envelope.cpp folderxpm.cpp
+  debug.cpp eaddr.cpp encode.cpp envelope.cpp folderxpm.cpp
   formatter.cpp gdbmstorage.cpp gdbmtools.cpp itc.cpp
   mailbox.cpp mailerthread.cpp mailmessage.cpp mailstorage.cpp mailview.cpp
   localmailhandler.cpp mailhandler.cpp maildirhandler.cpp netstream.cpp certstore.cpp sendpipe.cpp mhhandler.cpp mailheaders.cpp mboxhandler.cpp mboxstorage.cpp

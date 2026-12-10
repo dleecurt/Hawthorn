@@ -1139,6 +1139,14 @@ See the git history for details. In summary:
     longer cut off at 127 characters, so IMAP folders with long names no
     longer share settings. An empty folder tree no longer crashes when
     moving back through it.
+  - 1.0.0-rc6: the last fixes from the audit. A setting ending in a
+    backslash was read one byte past its end. The mbox index, the
+    mailbox index and the file requester's parent folder used 256-byte
+    paths, which a long home directory or mailbox name overran; the mbox
+    index also split Message-IDs longer than 511 characters. Marking
+    messages read, unread or flagged could lose a change made at the same
+    moment by a mail check; flags are now changed under the mailbox lock.
+    Unused network code left over from PostOffice 0.7.3 was removed.
 
 ## Reporting bugs
 

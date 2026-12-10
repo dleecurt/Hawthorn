@@ -89,7 +89,7 @@ void MBoxStorage::Synchronize (void)
 	
 	int State = ST_SEEKFROM;
 	char buf[1024];
-	char messageid[256];
+	char messageid[1024];		// Hawthorn: was 256, shorter than some Message-IDs
 	
 	if (!DB)
 	{
@@ -634,23 +634,41 @@ void MBoxStorage::Delete (StorageNode *X)
 	if (X) Delete (std::string (X->BKey).c_str());
 }
 
+// Hawthorn: paths and index lines of any length (0.7.3 used 256-byte
+// paths, which a long home directory overran, and read the index in 511-byte
+// pieces, which split long Message-IDs).
+static std::string index_path (const char *kind, const char *mbox)
+{
+	const char *home = getenv ("HOME");
+	char sum[16];
+	snprintf (sum, sizeof (sum), "%08x", checksum (mbox));
+	return std::string (home ? home : "") + "/.hawthorn/" + kind + sum;
+}
+
+static bool index_line (FILE *F, std::string &line)
+{
+	line.clear ();
+	int ch;
+	while ((ch = getc (F)) != EOF)
+	{
+		if (ch == '\n') return true;
+		if (ch != '\r') line += (char) ch;
+	}
+	return !line.empty ();
+}
+
 void MBoxStorage::LoadIndex (void)
 {
-	char indexfilename[256];
-	char buffer[512];
+	std::string line;
 	FILE *IF;
 	WordList W;
 	
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.mbox_%08x", getenv ("HOME"), checksum (Filename));
-	IF = fopen (indexfilename, "r");
+	IF = fopen (index_path (".mbox_", Filename).c_str (), "r");
 	if (IF)
 	{
-		while (!feof (IF))
+		while (index_line (IF, line))
 		{
-			buffer[0] = 0;
-			if (!fgets (buffer, 511, IF)) buffer[0] = 0;
-			choplf (buffer);
-			W.MakeDB (buffer);
+			W.MakeDB (line.c_str ());
 			if (W.Count == 3)
 			{
 				dprintf ("[mboxstorage] index:add (%s,%ld,%ld)\n", W.Get(0), (size_t) atol (W.Get(1)),atol (W.Get(2)));
@@ -666,34 +684,22 @@ void MBoxStorage::LoadIndex (void)
 		fclose (IF);
 	}
 	
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.delete_list_%08x", getenv ("HOME"), checksum (Filename));
-
-	IF = fopen (indexfilename, "r");
+	IF = fopen (index_path (".delete_list_", Filename).c_str (), "r");
 	if (IF)
 	{
-		while (!feof (IF))
-		{
-			buffer[0] = 0;
-			if (!fgets (buffer, 511, IF)) buffer[0] = 0;
-			choplf (buffer);
-			if (*buffer && FreeList.Find (buffer) < 0) FreeList.Add (buffer);	// was !Find (inverted)
-		}
+		while (index_line (IF, line))
+			if (!line.empty () && FreeList.Find (line.c_str ()) < 0) FreeList.Add (line.c_str ());	// was !Find (inverted)
 		fclose (IF);
 	}
 }
 
 void MBoxStorage::StoreIndex (bool /*x*/)
 {
-	char indexfilename[256];
-	char oldindexfilename[256];
 	FILE *IF;
+	std::string name = index_path (".mbox_", Filename), tmp = name + ".tmp";
 	
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.mbox_%08x", getenv ("HOME"), checksum (Filename));
-	strcpy (oldindexfilename, indexfilename);
-	strcat (indexfilename, ".tmp");
-	
-	IF = fopen_private (indexfilename, "w");
-	dprintf ("[mboxstorage] writing %s\n", indexfilename);
+	IF = fopen_private (tmp.c_str (), "w");
+	dprintf ("[mboxstorage] writing %s\n", tmp.c_str ());
 	if (IF)
 	{
 		StorageNode *N = (StorageNode *) Root->BNext;
@@ -704,15 +710,13 @@ void MBoxStorage::StoreIndex (bool /*x*/)
 			N = (StorageNode *) N->BNext;
 		}
 		fclose (IF);
-		rename (indexfilename, oldindexfilename);
+		rename (tmp.c_str (), name.c_str ());
 	}
 
-	snprintf (indexfilename, sizeof (indexfilename), "%s/.hawthorn/.delete_list_%08x", getenv ("HOME"), checksum (Filename));
-	strcpy (oldindexfilename, indexfilename);
-	strcat (indexfilename, ".tmp");
-	
-	IF = fopen_private (indexfilename, "w");
-	dprintf ("[mboxstorage] writing %s\n", indexfilename);
+	name = index_path (".delete_list_", Filename);
+	tmp = name + ".tmp";
+	IF = fopen_private (tmp.c_str (), "w");
+	dprintf ("[mboxstorage] writing %s\n", tmp.c_str ());
 	if (IF)
 	{
 		for (int i=0;i<FreeList.Count;++i)
@@ -720,7 +724,7 @@ void MBoxStorage::StoreIndex (bool /*x*/)
 			fprintf (IF, "%s\n", FreeList.Get(i));
 		}
 		fclose (IF);
-		rename (indexfilename, oldindexfilename);
+		rename (tmp.c_str (), name.c_str ());
 	}
 
 }

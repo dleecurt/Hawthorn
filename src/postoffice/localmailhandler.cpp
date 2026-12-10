@@ -163,7 +163,7 @@ void LocalMailHandler::CheckGroup (const char */*groupname*/)
 
 		// Hawthorn: messages are only looked at under the lock (the window
 		// may delete them meanwhile).
-		Parent->Lock->LockR();
+		Parent->Lock->LockRW();
 		if (MailMessage *M = (MailMessage *) Parent->Root->Find ((char *) msgid.c_str()))
 		{
 			// The files decide: changes made here are written at once, so a
@@ -174,10 +174,10 @@ void LocalMailHandler::CheckGroup (const char */*groupname*/)
 				++changed;
 			}
 			if (ApplyFlags (M, f)) ++changed;
-			Parent->Lock->UnlockR();
+			Parent->Lock->UnlockRW();
 			continue;
 		}
-		Parent->Lock->UnlockR();
+		Parent->Lock->UnlockRW();
 
 		if ((added & 63) == 0)
 		{
@@ -295,7 +295,7 @@ void LocalMailHandler::SetFlag (char *msgid, char flag, bool on)
 		return;
 	}
 	bool changed = false;
-	Parent->Lock->LockR();
+	Parent->Lock->LockRW();
 	if (MailMessage *M = (MailMessage *) Parent->Root->Find (msgid))
 	{
 		changed = ApplyFlags (M, *f);
@@ -305,7 +305,7 @@ void LocalMailHandler::SetFlag (char *msgid, char flag, bool on)
 			changed = true;
 		}
 	}
-	Parent->Lock->UnlockR();
+	Parent->Lock->UnlockRW();
 	if (changed) Parent->ToUI->PostMessage (CLASS_NEWFOLDER, NO_SUBCLASS, Parent->Name, "");
 }
 
