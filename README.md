@@ -130,6 +130,18 @@ OpenSSL and iconv come with the base system; for PostgreSQL storage, also
 install the client package (`pkg search postgresql | grep client`). Keep
 `/usr/local/fltk14`: Hawthorn loads FLTK's libraries from there.
 
+**If FLTK 1.3 is installed too.** Check with `pkg info fltk`. Its headers
+are in `/usr/local/include/FL`, the same folder as gdbm's and libetpan's
+headers, and building FLTK 1.4 or Hawthorn can pick them up in place of
+FLTK 1.4's. FLTK 1.4's own build then fails with many compile errors that
+do not say why. Hawthorn's build checks for this and stops with a message
+naming the folder it found. The fix is to remove FLTK 1.3 if nothing else
+needs it (`pkg info -r fltk` lists what does):
+
+    pkg delete fltk
+
+then build FLTK 1.4 and Hawthorn again, each from a new build folder.
+
 ### NetBSD 11
 
 pkgsrc has FLTK 1.4. Hawthorn needs the X11 sets `xbase` and `xcomp`; if

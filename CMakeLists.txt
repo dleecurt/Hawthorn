@@ -59,7 +59,9 @@ else()
   execute_process(COMMAND ${FLTK_CONFIG} --version
                   OUTPUT_VARIABLE PO_FLTK_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
   if(PO_FLTK_VERSION VERSION_LESS 1.4)
-    message(FATAL_ERROR "FLTK 1.4 or newer is required, found ${PO_FLTK_VERSION}")
+    message(FATAL_ERROR "Hawthorn needs FLTK 1.4 or newer, but ${FLTK_CONFIG} is FLTK "
+      "${PO_FLTK_VERSION}. Build FLTK 1.4 (see README.md) and point FLTK_CONFIG at its "
+      "fltk-config, for example -DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config.")
   endif()
   execute_process(COMMAND ${FLTK_CONFIG} --use-images --cxxflags
                   OUTPUT_VARIABLE PO_FLTK_CXXFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -133,6 +135,29 @@ else()
 
   message(STATUS "Using FLTK ${PO_FLTK_VERSION} (${FLTK_CONFIG})")
   set(PO_FLTK_LIBS po_fltk)
+endif()
+
+# FLTK's header folders go before every other include folder. Other
+# libraries' folders (gdbm, libetpan, iconv) are often /usr/local/include,
+# where FreeBSD's fltk package puts FLTK 1.3's headers; CMake passes include
+# folders before compile options, so those older headers were found first.
+set(PO_FLTK_INCLUDE_DIRS "")
+if(FLTK_CONFIG)
+  foreach(_po_flag IN LISTS PO_FLTK_CXXFLAGS)
+    if(_po_flag MATCHES "^-I(.+)$")
+      list(APPEND PO_FLTK_INCLUDE_DIRS "${CMAKE_MATCH_1}")
+    endif()
+  endforeach()
+else()
+  get_target_property(_po_fltk_inc fltk::fltk INTERFACE_INCLUDE_DIRECTORIES)
+  foreach(_po_dir IN LISTS _po_fltk_inc)
+    if(_po_dir AND NOT _po_dir MATCHES "\\$<")
+      list(APPEND PO_FLTK_INCLUDE_DIRS "${_po_dir}")
+    endif()
+  endforeach()
+endif()
+if(PO_FLTK_INCLUDE_DIRS)
+  include_directories(BEFORE ${PO_FLTK_INCLUDE_DIRS})
 endif()
 
 # iconv is in the C library on Linux and the BSDs, but where GNU libiconv is
@@ -287,6 +312,53 @@ if(PO_POSTGRESQL)
 endif()
 if(PO_LIBETPAN)
   target_link_libraries(hawthorn PRIVATE PkgConfig::LIBETPAN)
+endif()
+
+# Check that the FLTK headers the compiler will really use, searched in the
+# same order as in the build, are FLTK 1.4 or newer. If an older FLTK is
+# installed too (FreeBSD's fltk package is 1.3), its headers can be found
+# first, and every FLTK source file then fails with errors that do not say
+# why.
+set(_po_check_dirs ${PO_FLTK_INCLUDE_DIRS} ${GDBM_INCLUDE_DIR})
+if(PO_POSTGRESQL)
+  list(APPEND _po_check_dirs ${PQ_INCLUDE_DIR})
+endif()
+if(PO_LIBETPAN)
+  list(APPEND _po_check_dirs ${LIBETPAN_INCLUDE_DIRS})
+endif()
+include(CheckCXXSourceCompiles)
+set(CMAKE_REQUIRED_INCLUDES ${_po_check_dirs})
+set(CMAKE_REQUIRED_QUIET ON)
+check_cxx_source_compiles("
+#include <FL/Enumerations.H>
+#if !defined(FL_MAJOR_VERSION) || (FL_MAJOR_VERSION * 100 + FL_MINOR_VERSION) < 104
+#error FLTK older than 1.4
+#endif
+int main () { return 0; }" PO_FLTK_HEADERS_OK)
+unset(CMAKE_REQUIRED_INCLUDES)
+unset(CMAKE_REQUIRED_QUIET)
+if(NOT PO_FLTK_HEADERS_OK)
+  # Name the folder whose headers are found first, and their version.
+  set(_po_found "")
+  foreach(_po_dir IN LISTS _po_check_dirs CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+    if(NOT _po_found AND EXISTS "${_po_dir}/FL/Enumerations.H")
+      file(STRINGS "${_po_dir}/FL/Enumerations.H" _po_ver
+           REGEX "^#define FL_(MAJOR|MINOR|PATCH)_VERSION[ \t]+[0-9]+")
+      string(REGEX REPLACE "#define FL_[A-Z]+_VERSION[ \t]+" "" _po_ver "${_po_ver}")
+      string(REPLACE ";" "." _po_ver "${_po_ver}")
+      set(_po_found "FLTK ${_po_ver} headers in ${_po_dir}")
+    endif()
+  endforeach()
+  if(NOT _po_found)
+    set(_po_found "no FLTK headers the compiler can use")
+  endif()
+  unset(PO_FLTK_HEADERS_OK CACHE)
+  message(FATAL_ERROR
+    "Hawthorn needs FLTK 1.4 or newer, but the compiler finds ${_po_found}.\n"
+    "An older FLTK is probably installed besides FLTK 1.4 (FreeBSD's fltk "
+    "package is FLTK 1.3). Remove it (FreeBSD: pkg delete fltk; check first "
+    "with pkg info -r fltk that nothing needs it), or point FLTK_CONFIG at "
+    "FLTK 1.4's fltk-config. See \"Building and installing\" in README.md.")
 endif()
 
 # ---------------------------------------------------------------------------
