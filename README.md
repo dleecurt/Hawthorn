@@ -45,8 +45,11 @@ Hawthorn runs on Linux and the BSDs. The code for other systems
 Hawthorn is officially supported on **Debian 13**, **Ubuntu 26.04 LTS**,
 **FreeBSD 15**, **NetBSD 11** and **OpenBSD 8.0**. Every push is built on
 all five by GitHub Actions (`.github/workflows/ci.yml`), and the steps
-below are the ones those builds run. Other Linux distributions work too;
-see [Other Linux distributions](#other-linux-distributions).
+below are the ones those builds run. Debian 12, for 32-bit PCs that Debian
+13 no longer supports, has its own steps; see
+[Debian 12](#debian-12-bookworm-including-32-bit-pcs). Other Linux
+distributions work too; see
+[Other Linux distributions](#other-linux-distributions).
 
 Release tarballs (`hawthorn-X.Y.Z.tar.gz`, with a SHA-256 checksum) are on
 the [Releases](https://github.com/dleecurt/Hawthorn/releases) page. To
@@ -71,8 +74,8 @@ instead of cloning:
 | libpq | any, optional | storing mail in PostgreSQL |
 
 FLTK 1.4 is the one that often needs care: FreeBSD's and OpenBSD's
-packages, and older Linux releases such as Ubuntu 24.04, still have FLTK
-1.3. Those instructions build FLTK 1.4 from source first, into a folder of
+packages, and older Linux releases such as Debian 12 and Ubuntu 24.04,
+still have FLTK 1.3. Those instructions build FLTK 1.4 from source first, into a folder of
 its own (see [Building FLTK 1.4 from source](#building-fltk-14-from-source)).
 
 ### Debian 13 (trixie)
@@ -106,6 +109,50 @@ Ubuntu's `universe` component, which is on by default):
 Ubuntu 25.10 has FLTK 1.4 as well. Ubuntu 24.04 LTS and older have only
 FLTK 1.3: there, build FLTK 1.4 from source and follow
 [Other Linux distributions](#other-linux-distributions).
+
+### Debian 12 (bookworm), including 32-bit PCs
+
+Debian 13 no longer supports 32-bit PCs (i386/i686), so on that hardware
+Debian 12 is the release to use. Debian 12 only packages FLTK 1.3, so
+FLTK 1.4 is built from source first. These steps are the same on 32-bit
+and 64-bit Debian 12. Debian 12 is not built by Hawthorn's CI.
+
+1. **Install the build tools and libraries**, including what FLTK 1.4
+   needs to build:
+
+        sudo apt install build-essential cmake pkg-config git \
+            libgdbm-dev libx11-dev libxext-dev libssl-dev \
+            libetpan-dev libpq-dev \
+            libxft-dev libxrender-dev libxcursor-dev libxinerama-dev \
+            libxfixes-dev libfontconfig-dev libpng-dev libjpeg-dev zlib1g-dev
+
+   Leave out `libpq-dev` if you don't want PostgreSQL storage, or
+   `libetpan-dev` to build without IMAP4. Don't install
+   `libfltk1.3-dev`: Hawthorn doesn't use it, and it is easy to build
+   against FLTK 1.3 by mistake.
+
+2. **Build FLTK 1.4** into `/usr/local/fltk14`, as in
+   [Building FLTK 1.4 from source](#building-fltk-14-from-source). Don't
+   leave out the `sudo cmake --install build` step: that is what puts
+   FLTK's headers and `fltk-config` in `/usr/local/fltk14`. Check it with:
+
+        /usr/local/fltk14/bin/fltk-config --version
+
+   which should print 1.4.x.
+
+3. **Build Hawthorn**, telling it where FLTK 1.4 is. Without
+   `-DFLTK_CONFIG`, CMake can't find the self-built FLTK: it stops
+   because no FLTK is found, or finds FLTK 1.3 and says so.
+
+        git clone https://github.com/dleecurt/Hawthorn.git
+        cd Hawthorn
+        cmake -S . -B build -DFLTK_CONFIG=/usr/local/fltk14/bin/fltk-config
+        cmake --build build -j"$(nproc)"
+        ./build/hawthorn
+
+   If you ran `cmake` without `-DFLTK_CONFIG` first, start again from a
+   new build folder (`rm -rf build`). Keep `/usr/local/fltk14` installed:
+   Hawthorn loads FLTK's libraries from there.
 
 ### FreeBSD 15
 
