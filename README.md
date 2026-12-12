@@ -1217,7 +1217,7 @@ See the git history for details. In summary:
     alongside FLTK 1.4, the build now uses FLTK 1.4's headers, and stops
     with a clear message if it can only find older ones.
   - 1.0.0-rc8: settings values with a `"`, a backslash or a line break
-    (a name like `Lee "Dee" Curtis`, a password with a quote) are saved
+    (a name like `Pat "PJ" Jones`, a password with a quote) are saved
     escaped and read back whole; they were cut off at the quote. The
     Language tab, which was not connected to anything, is hidden until
     translations come in 1.1. Two Config → Mailfolders buttons that did
