@@ -7070,6 +7070,14 @@ Fl_Box *bx_wiz_ca=(Fl_Box *)0;
 
 Fl_Group *gr_wiz06=(Fl_Group *)0;
 
+Fl_MacCheck_Button *ck_wiz_lists=(Fl_MacCheck_Button *)0;
+
+Fl_MacCheck_Button *ck_wiz_bounces=(Fl_MacCheck_Button *)0;
+
+Fl_MacCheck_Button *ck_wiz_autocheck=(Fl_MacCheck_Button *)0;
+
+Fl_Box *bx_wiz_optnote=(Fl_Box *)0;
+
 Fl_Button *bt_wiz_next=(Fl_Button *)0;
 
 Fl_Button *bt_wiz_prev=(Fl_Button *)0;
@@ -7326,52 +7334,57 @@ Fl_Window* make_wizard() {
           gr_wiz06->box(FL_THIN_DOWN_BOX);
           gr_wiz06->color(FL_LIGHT1);
           gr_wiz06->hide();
-          { Fl_Box* o = new Fl_Box(283, 100, 360, 95, "These create a few useful settings for the new mailbox. With POP3, folders wi"
-"th filters can keep mail from mailing lists and bounced messages apart; IMAP4 "
-"uses the server\'s folders. Leave automatic checking off if you want to work o"
-"ffline.");
+          { Fl_Box* o = new Fl_Box(283, 100, 360, 95, "With POP3, one folder can collect the mail from mailing lists (messages with "
+"a List-Id header) and one the bounced messages (from MAILER-DAEMON or postmast"
+"er). Automatic checking looks for new mail every 5 minutes; leave it off to wo"
+"rk offline.");
             o->labelsize(12);
             o->align(Fl_Align(133|FL_ALIGN_INSIDE));
           } // Fl_Box* o
-          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 30, 360, 20, "Separate folder for mailing lists (POP3)");
-            o->box(FL_NO_BOX);
-            o->down_box(FL_DIAMOND_DOWN_BOX);
-            o->color(FL_BACKGROUND_COLOR);
-            o->selection_color(FL_BACKGROUND2_COLOR);
-            o->labeltype(FL_NORMAL_LABEL);
-            o->labelfont(0);
-            o->labelsize(12);
-            o->labelcolor(FL_FOREGROUND_COLOR);
-            o->callback((Fl_Callback*)cb_wiz_check, (void*)("tmp/listfolder"));
-            o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
-            o->when(FL_WHEN_RELEASE);
-          } // Fl_MacCheck_Button* o
-          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 50, 360, 20, "Separate folder for bounces (POP3)");
-            o->box(FL_NO_BOX);
-            o->down_box(FL_DIAMOND_DOWN_BOX);
-            o->color(FL_BACKGROUND_COLOR);
-            o->selection_color(FL_BACKGROUND2_COLOR);
-            o->labeltype(FL_NORMAL_LABEL);
-            o->labelfont(0);
-            o->labelsize(12);
-            o->labelcolor(FL_FOREGROUND_COLOR);
-            o->callback((Fl_Callback*)cb_wiz_check, (void*)("tmp/bouncefolder"));
-            o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
-            o->when(FL_WHEN_RELEASE);
-          } // Fl_MacCheck_Button* o
-          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 70, 360, 20, "Automatically check mail");
-            o->box(FL_NO_BOX);
-            o->down_box(FL_DIAMOND_DOWN_BOX);
-            o->color(FL_BACKGROUND_COLOR);
-            o->selection_color(FL_BACKGROUND2_COLOR);
-            o->labeltype(FL_NORMAL_LABEL);
-            o->labelfont(0);
-            o->labelsize(12);
-            o->labelcolor(FL_FOREGROUND_COLOR);
-            o->callback((Fl_Callback*)cb_wiz_check, (void*)("tmp/autocheck"));
-            o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
-            o->when(FL_WHEN_RELEASE);
-          } // Fl_MacCheck_Button* o
+          { ck_wiz_lists = new Fl_MacCheck_Button(283, 30, 360, 20, "Separate folder for mailing lists (POP3)");
+            ck_wiz_lists->box(FL_NO_BOX);
+            ck_wiz_lists->down_box(FL_DIAMOND_DOWN_BOX);
+            ck_wiz_lists->color(FL_BACKGROUND_COLOR);
+            ck_wiz_lists->selection_color(FL_BACKGROUND2_COLOR);
+            ck_wiz_lists->labeltype(FL_NORMAL_LABEL);
+            ck_wiz_lists->labelfont(0);
+            ck_wiz_lists->labelsize(12);
+            ck_wiz_lists->labelcolor(FL_FOREGROUND_COLOR);
+            ck_wiz_lists->callback((Fl_Callback*)cb_wiz_check, (void*)("tmp/listfolder"));
+            ck_wiz_lists->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
+            ck_wiz_lists->when(FL_WHEN_RELEASE);
+          } // Fl_MacCheck_Button* ck_wiz_lists
+          { ck_wiz_bounces = new Fl_MacCheck_Button(283, 50, 360, 20, "Separate folder for bounces (POP3)");
+            ck_wiz_bounces->box(FL_NO_BOX);
+            ck_wiz_bounces->down_box(FL_DIAMOND_DOWN_BOX);
+            ck_wiz_bounces->color(FL_BACKGROUND_COLOR);
+            ck_wiz_bounces->selection_color(FL_BACKGROUND2_COLOR);
+            ck_wiz_bounces->labeltype(FL_NORMAL_LABEL);
+            ck_wiz_bounces->labelfont(0);
+            ck_wiz_bounces->labelsize(12);
+            ck_wiz_bounces->labelcolor(FL_FOREGROUND_COLOR);
+            ck_wiz_bounces->callback((Fl_Callback*)cb_wiz_check, (void*)("tmp/bouncefolder"));
+            ck_wiz_bounces->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
+            ck_wiz_bounces->when(FL_WHEN_RELEASE);
+          } // Fl_MacCheck_Button* ck_wiz_bounces
+          { ck_wiz_autocheck = new Fl_MacCheck_Button(283, 70, 360, 20, "Automatically check mail");
+            ck_wiz_autocheck->box(FL_NO_BOX);
+            ck_wiz_autocheck->down_box(FL_DIAMOND_DOWN_BOX);
+            ck_wiz_autocheck->color(FL_BACKGROUND_COLOR);
+            ck_wiz_autocheck->selection_color(FL_BACKGROUND2_COLOR);
+            ck_wiz_autocheck->labeltype(FL_NORMAL_LABEL);
+            ck_wiz_autocheck->labelfont(0);
+            ck_wiz_autocheck->labelsize(12);
+            ck_wiz_autocheck->labelcolor(FL_FOREGROUND_COLOR);
+            ck_wiz_autocheck->callback((Fl_Callback*)cb_wiz_check, (void*)("tmp/autocheck"));
+            ck_wiz_autocheck->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
+            ck_wiz_autocheck->when(FL_WHEN_RELEASE);
+          } // Fl_MacCheck_Button* ck_wiz_autocheck
+          { bx_wiz_optnote = new Fl_Box(283, 215, 360, 70);
+            bx_wiz_optnote->labelfont(2);
+            bx_wiz_optnote->labelsize(12);
+            bx_wiz_optnote->align(Fl_Align(133|FL_ALIGN_INSIDE));
+          } // Fl_Box* bx_wiz_optnote
           { Fl_Group* o = new Fl_Group(282, 291, 363, 27);
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);

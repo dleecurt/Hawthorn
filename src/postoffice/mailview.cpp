@@ -82,7 +82,7 @@ int MailView::ProcessRules (MailMessage *M)
 	int		  efield;
 //	char 		*eval;
 	int			i;
-	int			x;
+
 
 	// Search results have no settings: looking them up would create a
 	// folder in the settings, which came back after a restart (0.9.2).
@@ -117,9 +117,9 @@ int MailView::ProcessRules (MailMessage *M)
 
 				if ((efield == 0) && (*(Rules->Get(i)) != '0'))
 				{
-					x = M->HeaderNames->Find (Rules->Get(i));
-					if (x) fieldvalue = M->HeaderValues->Get(x);
-					else fieldvalue = (char *) "";
+					// A header by name (Hawthorn: 0.7.3 took index 0, the
+					// first header, for "not there").
+					fieldvalue = M->Header (Rules->Get(i));
 				}
 				else fieldvalue = M->Envelope->Get (efield);
 				

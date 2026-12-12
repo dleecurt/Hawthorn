@@ -89,9 +89,14 @@ void start_wizard (void)
 		PREFERENCES.Set_char_tree ("postoffice/mailboxes/Personal/security",insec);
 		PREFERENCES.Set_char_tree ("postoffice/mailboxes/Personal/folders/Inbox/filters","7,subs,accept,0,Inbox");
 		if (atoi (tree ("tmp/listfolder")))
-			PREFERENCES.Set_char_tree("postoffice/mailboxes/Personal/folders/Lists/filters","7,subs,accept,0,Lists,Sender,subs,accept,0,owner-");
+			// Mail from a mailing list carries a List-Id header ("Name
+			// <list.example.org>", RFC 2919). (0.7.3 looked for "owner-" in
+			// Sender, which only old Majordomo lists set.)
+			PREFERENCES.Set_char_tree("postoffice/mailboxes/Personal/folders/Lists/filters","7,subs,accept,0,Lists,List-Id,subs,accept,0,<");
 		if (atoi (tree ("tmp/bouncefolder")))
-			PREFERENCES.Set_char_tree("postoffice/mailboxes/Personal/folders/Bounces/filters","7,subs,accept,0,Bounces,Sender,subs,accept,0,mailer-daemon");
+			// Bounces come from MAILER-DAEMON or postmaster, in any case.
+			// (0.7.3 looked for a lowercase "mailer-daemon" in Sender.)
+			PREFERENCES.Set_char_tree("postoffice/mailboxes/Personal/folders/Bounces/filters","7,subs,accept,0,Bounces,From,case,accept,0,mailer-daemon,From,case,accept,0,postmaster");
 		if (atoi (tree ("tmp/autocheck")))
 			PREFERENCES.Set_char_tree ("postoffice/mailboxes/Personal/interval","300");
 	}
@@ -197,6 +202,19 @@ void show_field (Fl_Group *gr)
 	gr->show();
 }
 
+// The options page: what applies to the mailbox set up on page 3.
+static void options_for_mailbox (void)
+{
+	bool server = *in_wiz_host->value ();
+	bool imap = ch_wiz_servertype->value () == 1;
+	if (server) ck_wiz_autocheck->activate (); else ck_wiz_autocheck->deactivate ();
+	if (server && !imap) { ck_wiz_lists->activate (); ck_wiz_bounces->activate (); }
+	else { ck_wiz_lists->deactivate (); ck_wiz_bounces->deactivate (); }
+	bx_wiz_optnote->label (!server ? "No incoming mailbox was set up, so these do not apply. Mailboxes can be added later in Config." :
+						   imap ? "With IMAP4 the server's own folders are used, so the two folder options do not apply." : "");
+	gr_wiz06->redraw ();
+}
+
 static void show_page (int n)
 {
 	switch (n)
@@ -249,6 +267,7 @@ void cb_wiz_next (Fl_Button */*b*/, void */*d*/)
 		++CURRENTGROUP;
 		show_page (CURRENTGROUP);
 		if (CURRENTGROUP == 4) fill_smtp_login ();
+		if (CURRENTGROUP == 6) options_for_mailbox ();
 		if (CURRENTGROUP==2) bt_wiz_prev->activate();
 		if (CURRENTGROUP==LASTPAGE)
 		{

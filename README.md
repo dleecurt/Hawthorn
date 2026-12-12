@@ -1241,6 +1241,13 @@ See the git history for details. In summary:
     certificate. Closing the wizard window no longer leaves Hawthorn
     waiting. Pressing Return in the file requester's folder field could
     crash it.
+  - Since rc10: the wizard's last page greys out what does not apply
+    (the folder options for IMAP4, everything when no incoming mailbox
+    was set up) and says why. Its mailing-list and bounce folders work
+    with today's mail: lists are recognised by their List-Id header and
+    bounces by a From of MAILER-DAEMON or postmaster (0.7.3 looked for
+    old Majordomo and lowercase mailer-daemon Sender headers). A folder
+    filter on the message's first header never matched.
 
 ## Reporting bugs
 

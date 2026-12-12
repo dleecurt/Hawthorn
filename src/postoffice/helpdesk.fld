@@ -3043,10 +3043,10 @@ Function {make_wizard()} {} {
           xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
         } {
           Fl_Box {} {
-            label {These create a few useful settings for the new mailbox. With POP3, folders with filters can keep mail from mailing lists and bounced messages apart; IMAP4 uses the server's folders. Leave automatic checking off if you want to work offline.}
+            label {With POP3, one folder can collect the mail from mailing lists (messages with a List-Id header) and one the bounced messages (from MAILER-DAEMON or postmaster). Automatic checking looks for new mail every 5 minutes; leave it off to work offline.}
             xywh {283 100 360 95} labelsize 12 align 149
           }
-          Fl_Check_Button {} {
+          Fl_Check_Button ck_wiz_lists {
             label {Separate folder for mailing lists (POP3)}
             user_data {"tmp/listfolder"}
             callback cb_wiz_check
@@ -3054,7 +3054,7 @@ Function {make_wizard()} {} {
             code0 {\#include "maccheck.h"}
             class Fl_MacCheck_Button
           }
-          Fl_Check_Button {} {
+          Fl_Check_Button ck_wiz_bounces {
             label {Separate folder for bounces (POP3)}
             user_data {"tmp/bouncefolder"}
             callback cb_wiz_check
@@ -3062,13 +3062,16 @@ Function {make_wizard()} {} {
             code0 {\#include "maccheck.h"}
             class Fl_MacCheck_Button
           }
-          Fl_Check_Button {} {
+          Fl_Check_Button ck_wiz_autocheck {
             label {Automatically check mail}
             user_data {"tmp/autocheck"}
             callback cb_wiz_check
             xywh {283 70 360 20} down_box DIAMOND_DOWN_BOX selection_color 7 labelsize 12
             code0 {\#include "maccheck.h"}
             class Fl_MacCheck_Button
+          }
+          Fl_Box bx_wiz_optnote {
+            xywh {283 215 360 70} labelfont 2 labelsize 12 align 149
           }
           Fl_Group {} {open
             xywh {282 291 363 27}
