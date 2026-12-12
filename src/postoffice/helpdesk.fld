@@ -1017,28 +1017,25 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
         xywh {0 20 570 20} hide
       } {
         Fl_Output {} {
-          xywh {210 20 360 20} box THIN_DOWN_BOX color 52 labelsize 12 textfont 1 textsize 11 resizable
+          xywh {180 20 390 20} box THIN_DOWN_BOX color 52 labelsize 12 textfont 1 textsize 11 resizable
         }
         Fl_Button compose_mbt_send {
           image {icons/mailappt.xpm} compress_image 1 xywh {10 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
         }
-        Fl_Button {} {
-          image {icons/lock.xpm} compress_image 1 xywh {40 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
-        }
         Fl_Button compose_bt_attach_mini {
-          tooltip {Attach a file (you can also drag files onto the message)} image {icons/attach2.xpm} compress_image 1 xywh {70 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
+          tooltip {Attach a file (you can also drag files onto the message)} image {icons/attach2.xpm} compress_image 1 xywh {40 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
         }
         Fl_Button {} {
           callback cb_compose_cut_b
-          tooltip {Cut the selected text} image {icons/editcut.xpm} compress_image 1 xywh {100 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
+          tooltip {Cut the selected text} image {icons/editcut.xpm} compress_image 1 xywh {70 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
         }
         Fl_Button {} {
           callback cb_compose_copy_b
-          tooltip {Copy the selected text} image {icons/editcopy.xpm} compress_image 1 xywh {130 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
+          tooltip {Copy the selected text} image {icons/editcopy.xpm} compress_image 1 xywh {100 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
         }
         Fl_Button {} {
           callback cb_compose_paste_b
-          tooltip {Paste the clipboard} image {icons/editpaste.xpm} compress_image 1 xywh {160 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
+          tooltip {Paste the clipboard} image {icons/editpaste.xpm} compress_image 1 xywh {130 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
         }
         Fl_Button {} {
           image {icons/bar2.xpm} compress_image 1 xywh {0 20 10 20} box THIN_UP_BOX
@@ -1046,7 +1043,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
         Fl_Button bt_compose_menu_expand {
           label {@-2>}
           callback cb_compose_menu_expand
-          xywh {190 20 20 20} box THIN_UP_BOX
+          xywh {160 20 20 20} box THIN_UP_BOX
         }
       }
       Fl_Group gr_compose_attachments {
@@ -1143,23 +1140,20 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
         Fl_Button compose_bt_send {
           image {icons/mailappt.xpm} compress_image 1 xywh {10 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
         }
-        Fl_Button {} {
-          image {icons/lock.xpm} compress_image 1 xywh {100 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
-        }
         Fl_Button compose_bt_attach {
-          tooltip {Attach a file (you can also drag files onto the message)} image {icons/attach2.xpm} compress_image 1 xywh {190 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
+          tooltip {Attach a file (you can also drag files onto the message)} image {icons/attach2.xpm} compress_image 1 xywh {100 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
         }
         Fl_Button {} {
           callback cb_compose_cut_b
-          tooltip {Cut the selected text} image {icons/editcut.xpm} compress_image 1 xywh {280 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
+          tooltip {Cut the selected text} image {icons/editcut.xpm} compress_image 1 xywh {190 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
         }
         Fl_Button {} {
           callback cb_compose_copy_b
-          tooltip {Copy the selected text} image {icons/editcopy.xpm} compress_image 1 xywh {370 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
+          tooltip {Copy the selected text} image {icons/editcopy.xpm} compress_image 1 xywh {280 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
         }
         Fl_Button {} {
           callback cb_compose_paste_b
-          tooltip {Paste the clipboard} image {icons/editpaste.xpm} compress_image 1 xywh {460 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
+          tooltip {Paste the clipboard} image {icons/editpaste.xpm} compress_image 1 xywh {370 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
         }
         Fl_Button {} {
           image {icons/bar2.xpm} compress_image 1 xywh {0 20 10 20} box THIN_UP_BOX
@@ -1175,28 +1169,23 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
           code0 {xloc(o, "send");}
         }
         Fl_Box {} {
-          label Crypt
-          xywh {100 20 90 20} labelsize 10 align 24
-          code0 {xloc(o, "crypt");}
-        }
-        Fl_Box {} {
           label Attach
-          xywh {190 20 90 20} labelsize 10 align 24
+          xywh {100 20 90 20} labelsize 10 align 24
           code0 {xloc(o, "attach");}
         }
         Fl_Box {} {
           label Cut
-          xywh {280 20 90 20} labelsize 10 align 24
+          xywh {190 20 90 20} labelsize 10 align 24
           code0 {xloc(o, "cut");}
         }
         Fl_Box {} {
           label Copy
-          xywh {370 20 90 20} labelsize 10 align 24
+          xywh {280 20 90 20} labelsize 10 align 24
           code0 {xloc(o, "copy");}
         }
         Fl_Box {} {
           label Paste
-          xywh {460 20 90 20} labelsize 10 align 24
+          xywh {370 20 90 20} labelsize 10 align 24
           code0 {xloc(o, "paste");}
         }
       }

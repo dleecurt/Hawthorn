@@ -1155,7 +1155,9 @@ See the git history for details. In summary:
 - **1.0.0**: the first release named Hawthorn (up to 0.9.5 the releases
   are Neo-PostOffice), after the release candidates have been in daily
   use for a while without serious bugs. From then on, 1.0.1 and so on
-  for fixes, 1.1.0 for new features.
+  for fixes, 1.1.0 for new features. Planned for 1.1: PGP signing and
+  encryption, more printing options, translations and OAuth2 logins
+  (for Gmail and Outlook); there are no new features before 1.0.
   - 1.0.0-rc1: renamed Hawthorn (program `hawthorn`, settings moved from
     `~/.postoffice` to `~/.hawthorn` on first start, `postoffice` kept
     as a link) with a new icon; the message list keeps its place after
@@ -1206,6 +1208,10 @@ See the git history for details. In summary:
     messages read, unread or flagged could lose a change made at the same
     moment by a mail check; flags are now changed under the mailbox lock.
     Unused network code left over from PostOffice 0.7.3 was removed.
+  - After rc6: the composer's Crypt button, which did nothing, is
+    removed until encryption comes in 1.1. If FLTK 1.3 is installed
+    alongside FLTK 1.4, the build now uses FLTK 1.4's headers, and stops
+    with a clear message if it can only find older ones.
 
 ## Reporting bugs
 

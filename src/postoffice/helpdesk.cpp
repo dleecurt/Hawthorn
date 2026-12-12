@@ -1582,43 +1582,6 @@ static Fl_Image *image_mailappt() {
   return image;
 }
 
-static const char *idata_lock[] = {
-"22 22 5 1",
-"# c #808080",
-"a c #000000",
-"b c #ffffff",
-"c c #c0c0c0",
-". c None",
-"......................",
-"......................",
-"......................",
-"......................",
-"........#aaa#.........",
-"........#bbb#a........",
-"......##baaab##.......",
-"......aba###aba.......",
-"......aba#ccaba#......",
-"......aba#ccaba#......",
-".....aaaaaaaaaaa......",
-".....accccccccca#.....",
-".....ac#######ca#.....",
-".....acbbbbbbbca#.....",
-".....ac#######ca#.....",
-".....accccccccca#.....",
-".....aaaaaaaaaaa#.....",
-"......###########.....",
-"......................",
-"......................",
-"......................",
-"......................"
-};
-static Fl_Image *image_lock() {
-  static Fl_Image *image = NULL;
-  if (!image)
-    image = new Fl_Pixmap(idata_lock);
-  return image;
-}
-
 Fl_Button *compose_bt_attach_mini=(Fl_Button *)0;
 
 static const char *idata_attach2[] = {
@@ -2103,7 +2066,7 @@ Fl_Window* make_compose_window() {
       } // Fl_Menu_Bar* o
       { gr_compose_mini_buttons = new Fl_Group(0, 20, 570, 20);
         gr_compose_mini_buttons->hide();
-        { Fl_Output* o = new Fl_Output(210, 20, 360, 20);
+        { Fl_Output* o = new Fl_Output(180, 20, 390, 20);
           o->box(FL_THIN_DOWN_BOX);
           o->color(FL_LIGHT2);
           o->labelsize(12);
@@ -2117,20 +2080,14 @@ Fl_Window* make_compose_window() {
           compose_mbt_send->image( image_mailappt() );
           compose_mbt_send->align(Fl_Align(FL_ALIGN_CENTER|FL_ALIGN_INSIDE));
         } // Fl_Button* compose_mbt_send
-        { Fl_Button* o = new Fl_Button(40, 20, 30, 20);
-          o->box(FL_THIN_UP_BOX);
-          o->down_box(FL_THIN_DOWN_BOX);
-          o->image( image_lock() );
-          o->align(Fl_Align(FL_ALIGN_CENTER|FL_ALIGN_INSIDE));
-        } // Fl_Button* o
-        { compose_bt_attach_mini = new Fl_Button(70, 20, 30, 20);
+        { compose_bt_attach_mini = new Fl_Button(40, 20, 30, 20);
           compose_bt_attach_mini->tooltip("Attach a file (you can also drag files onto the message)");
           compose_bt_attach_mini->box(FL_THIN_UP_BOX);
           compose_bt_attach_mini->down_box(FL_THIN_DOWN_BOX);
           compose_bt_attach_mini->image( image_attach2() );
           compose_bt_attach_mini->align(Fl_Align(FL_ALIGN_CENTER|FL_ALIGN_INSIDE));
         } // Fl_Button* compose_bt_attach_mini
-        { Fl_Button* o = new Fl_Button(100, 20, 30, 20);
+        { Fl_Button* o = new Fl_Button(70, 20, 30, 20);
           o->tooltip("Cut the selected text");
           o->box(FL_THIN_UP_BOX);
           o->down_box(FL_THIN_DOWN_BOX);
@@ -2138,7 +2095,7 @@ Fl_Window* make_compose_window() {
           o->callback((Fl_Callback*)cb_compose_cut_b);
           o->align(Fl_Align(FL_ALIGN_CENTER|FL_ALIGN_INSIDE));
         } // Fl_Button* o
-        { Fl_Button* o = new Fl_Button(130, 20, 30, 20);
+        { Fl_Button* o = new Fl_Button(100, 20, 30, 20);
           o->tooltip("Copy the selected text");
           o->box(FL_THIN_UP_BOX);
           o->down_box(FL_THIN_DOWN_BOX);
@@ -2146,7 +2103,7 @@ Fl_Window* make_compose_window() {
           o->callback((Fl_Callback*)cb_compose_copy_b);
           o->align(Fl_Align(FL_ALIGN_CENTER|FL_ALIGN_INSIDE));
         } // Fl_Button* o
-        { Fl_Button* o = new Fl_Button(160, 20, 30, 20);
+        { Fl_Button* o = new Fl_Button(130, 20, 30, 20);
           o->tooltip("Paste the clipboard");
           o->box(FL_THIN_UP_BOX);
           o->down_box(FL_THIN_DOWN_BOX);
@@ -2158,7 +2115,7 @@ Fl_Window* make_compose_window() {
           o->box(FL_THIN_UP_BOX);
           o->image( image_bar2() );
         } // Fl_Button* o
-        { bt_compose_menu_expand = new Fl_Button(190, 20, 20, 20, "@-2>");
+        { bt_compose_menu_expand = new Fl_Button(160, 20, 20, 20, "@-2>");
           bt_compose_menu_expand->box(FL_THIN_UP_BOX);
           bt_compose_menu_expand->callback((Fl_Callback*)cb_compose_menu_expand);
         } // Fl_Button* bt_compose_menu_expand
@@ -2294,20 +2251,14 @@ Fl_Window* make_compose_window() {
           compose_bt_send->image( image_mailappt() );
           compose_bt_send->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
         } // Fl_Button* compose_bt_send
-        { Fl_Button* o = new Fl_Button(100, 20, 90, 20);
-          o->box(FL_THIN_UP_FRAME);
-          o->down_box(FL_THIN_DOWN_FRAME);
-          o->image( image_lock() );
-          o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
-        } // Fl_Button* o
-        { compose_bt_attach = new Fl_Button(190, 20, 90, 20);
+        { compose_bt_attach = new Fl_Button(100, 20, 90, 20);
           compose_bt_attach->tooltip("Attach a file (you can also drag files onto the message)");
           compose_bt_attach->box(FL_THIN_UP_FRAME);
           compose_bt_attach->down_box(FL_THIN_DOWN_FRAME);
           compose_bt_attach->image( image_attach2() );
           compose_bt_attach->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
         } // Fl_Button* compose_bt_attach
-        { Fl_Button* o = new Fl_Button(280, 20, 90, 20);
+        { Fl_Button* o = new Fl_Button(190, 20, 90, 20);
           o->tooltip("Cut the selected text");
           o->box(FL_THIN_UP_FRAME);
           o->down_box(FL_THIN_DOWN_FRAME);
@@ -2315,7 +2266,7 @@ Fl_Window* make_compose_window() {
           o->callback((Fl_Callback*)cb_compose_cut_b);
           o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
         } // Fl_Button* o
-        { Fl_Button* o = new Fl_Button(370, 20, 90, 20);
+        { Fl_Button* o = new Fl_Button(280, 20, 90, 20);
           o->tooltip("Copy the selected text");
           o->box(FL_THIN_UP_FRAME);
           o->down_box(FL_THIN_DOWN_FRAME);
@@ -2323,7 +2274,7 @@ Fl_Window* make_compose_window() {
           o->callback((Fl_Callback*)cb_compose_copy_b);
           o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
         } // Fl_Button* o
-        { Fl_Button* o = new Fl_Button(460, 20, 90, 20);
+        { Fl_Button* o = new Fl_Button(370, 20, 90, 20);
           o->tooltip("Paste the clipboard");
           o->box(FL_THIN_UP_FRAME);
           o->down_box(FL_THIN_DOWN_FRAME);
@@ -2344,27 +2295,22 @@ Fl_Window* make_compose_window() {
           o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
           xloc(o, "send");
         } // Fl_Box* o
-        { Fl_Box* o = new Fl_Box(100, 20, 90, 20, "Crypt");
-          o->labelsize(10);
-          o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
-          xloc(o, "crypt");
-        } // Fl_Box* o
-        { Fl_Box* o = new Fl_Box(190, 20, 90, 20, "Attach");
+        { Fl_Box* o = new Fl_Box(100, 20, 90, 20, "Attach");
           o->labelsize(10);
           o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
           xloc(o, "attach");
         } // Fl_Box* o
-        { Fl_Box* o = new Fl_Box(280, 20, 90, 20, "Cut");
+        { Fl_Box* o = new Fl_Box(190, 20, 90, 20, "Cut");
           o->labelsize(10);
           o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
           xloc(o, "cut");
         } // Fl_Box* o
-        { Fl_Box* o = new Fl_Box(370, 20, 90, 20, "Copy");
+        { Fl_Box* o = new Fl_Box(280, 20, 90, 20, "Copy");
           o->labelsize(10);
           o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
           xloc(o, "copy");
         } // Fl_Box* o
-        { Fl_Box* o = new Fl_Box(460, 20, 90, 20, "Paste");
+        { Fl_Box* o = new Fl_Box(370, 20, 90, 20, "Paste");
           o->labelsize(10);
           o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
           xloc(o, "paste");
