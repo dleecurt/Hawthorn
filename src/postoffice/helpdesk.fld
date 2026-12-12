@@ -2831,7 +2831,7 @@ Function {make_wizard()} {} {
         Fl_Group gr_wiz02 {open
           xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
         } {
-          Fl_Input {} {
+          Fl_Input in_wiz_name {
             label {Your Name}
             user_data {"postoffice/identities/001/realname"}
             callback cb_wiz_data
@@ -2843,15 +2843,20 @@ Function {make_wizard()} {} {
             callback cb_wiz_data
             xywh {413 55 230 20} labelfont 1 labelsize 12 when 1 textsize 12
           }
-          Fl_Input {} {
+          Fl_Input in_wiz_email {
             label {Your Email Address}
             user_data {"postoffice/identities/001/mailfrom"}
             callback cb_wiz_data
-            xywh {413 95 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+            xywh {413 80 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+          }
+          Fl_Input in_wiz_signature {
+            label Signature
+            callback cb_wiz_signature
+            xywh {413 105 230 70} type Multiline labelfont 1 labelsize 12 when 1 textsize 12
           }
           Fl_Box {} {
-            label {This information will be used to set up an 'Identity' in the program. The Email Address should be one you can receive mail on. You can add more identities or change the default one from the configuration panel under "Identities".}
-            xywh {283 130 360 70} labelsize 12 align 149
+            label {Your name and email address are needed for the mail you send. The organization and the signature (added under your messages) can stay empty. More identities can be added later in Config.}
+            xywh {283 185 360 100} labelsize 12 align 149
           }
           Fl_Group {} {open
             xywh {282 291 363 27}
@@ -2872,7 +2877,7 @@ Function {make_wizard()} {} {
           Fl_Choice ch_wiz_servertype {
             label {Server type}
             callback cb_wiz_servertype open
-            xywh {413 30 120 20} down_box BORDER_BOX labelfont 1 labelsize 12 textsize 12
+            xywh {413 30 230 20} down_box BORDER_BOX labelfont 1 labelsize 12 textsize 12
           } {
             MenuItem {} {
               label POP3
@@ -2883,27 +2888,41 @@ Function {make_wizard()} {} {
               xywh {0 0 100 20} labelsize 12
             }
           }
-          Fl_Input {} {
+          Fl_Input in_wiz_host {
             label {Server address}
             user_data {"postoffice/mailboxes/Personal/host"}
             callback cb_wiz_data
             xywh {413 55 230 20} labelfont 1 labelsize 12 when 1 textsize 12
           }
-          Fl_Input {} {
+          Fl_Choice ch_wiz_insec {
+            label Encryption
+            callback cb_wiz_insec open
+            xywh {413 80 230 20} down_box BORDER_BOX labelfont 1 labelsize 12 textsize 12
+          } {
+            MenuItem {} {
+              label {TLS (port 995)}
+              xywh {0 0 100 20} labelsize 12
+            }
+            MenuItem {} {
+              label {STARTTLS (port 110)}
+              xywh {0 0 100 20} labelsize 12
+            }
+          }
+          Fl_Input in_wiz_user {
             label Username
             user_data {"postoffice/mailboxes/Personal/user"}
             callback cb_wiz_data
-            xywh {413 80 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+            xywh {413 105 230 20} labelfont 1 labelsize 12 when 1 textsize 12
           }
-          Fl_Input {} {
+          Fl_Input in_wiz_pass {
             label Password
             user_data {"postoffice/mailboxes/Personal/pass"}
             callback cb_wiz_data
-            xywh {413 105 230 20} type Secret labelfont 1 labelsize 12 when 1 textsize 12
+            xywh {413 130 230 20} type Secret labelfont 1 labelsize 12 when 1 textsize 12
           }
           Fl_Box {} {
-            label {This creates the mailbox you receive mail in. POP3 downloads your mail; IMAP4 keeps it on the server, with its folders. Hawthorn connects with TLS (port 995 or 993); this can be changed later under Config. With no password, Hawthorn asks for it when it connects. Leave the server address empty to skip this.}
-            xywh {283 135 360 150} labelsize 12 align 149
+            label {This creates the mailbox you receive mail in. POP3 downloads your mail; IMAP4 keeps it on the server. Your provider says which encryption to use (TLS is usual). With no password, Hawthorn asks for it when it connects. Leave the address empty to skip this.}
+            xywh {283 160 360 125} labelsize 12 align 149
           }
           Fl_Group {} {open
             xywh {282 291 363 27}
@@ -2919,6 +2938,108 @@ Function {make_wizard()} {} {
           }
         }
         Fl_Group gr_wiz04 {open
+          xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
+        } {
+          Fl_Choice ch_wiz_sendwith {
+            label {Send mail with}
+            callback cb_wiz_sendwith open
+            xywh {413 30 230 20} down_box BORDER_BOX labelfont 1 labelsize 12 textsize 12
+          } {
+            MenuItem {} {
+              label {Hawthorn's SMTP client}
+              xywh {0 0 100 20} labelsize 12
+            }
+            MenuItem {} {
+              label {This computer's mail program}
+              xywh {0 0 100 20} labelsize 12
+            }
+          }
+          Fl_Group gr_wiz_smtp {open
+            xywh {283 55 360 95}
+          } {
+            Fl_Input in_wiz_smtphost {
+              label {SMTP server}
+              user_data {"postoffice/identities/001/smtp_host"}
+              callback cb_wiz_data
+              xywh {413 55 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+            }
+            Fl_Choice ch_wiz_outsec {
+              label Encryption
+              callback cb_wiz_outsec open
+              xywh {413 80 230 20} down_box BORDER_BOX labelfont 1 labelsize 12 textsize 12
+            } {
+              MenuItem {} {
+                label {TLS (port 465)}
+                xywh {0 0 100 20} labelsize 12
+              }
+              MenuItem {} {
+                label {STARTTLS (port 587)}
+                xywh {0 0 100 20} labelsize 12
+              }
+            }
+            Fl_Input in_wiz_smtpuser {
+              label Username
+              user_data {"postoffice/identities/001/smtp_user"}
+              callback cb_wiz_data
+              xywh {413 105 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+            }
+            Fl_Input in_wiz_smtppass {
+              label Password
+              user_data {"postoffice/identities/001/smtp_pass"}
+              callback cb_wiz_data
+              xywh {413 130 230 20} type Secret labelfont 1 labelsize 12 when 1 textsize 12
+            }
+          }
+          Fl_Box {} {
+            label {Most providers want Hawthorn's SMTP client: give their SMTP server (such as smtp.example.org), usually with the same login as for incoming mail. Choose this computer's mail program only if it already sends mail. This can be changed later in Config.}
+            xywh {283 160 360 125} labelsize 12 align 149
+          }
+          Fl_Group {} {open
+            xywh {282 291 363 27}
+          } {
+            Fl_Box {} {
+              label {Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet}
+              xywh {282 291 363 15} labelsize 10
+            }
+            Fl_Box {} {
+              label {Licensed under the GNU GPL, version 3 or later}
+              xywh {282 303 363 15} labelsize 10
+            }
+          }
+        }
+        Fl_Group gr_wiz05 {open
+          xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
+        } {
+          Fl_Output out_wiz_ca {
+            label {CA certificate}
+            xywh {413 175 140 20} labelfont 1 labelsize 12 textsize 12
+          }
+          Fl_Button {} {
+            label {Choose...}
+            callback cb_wiz_ca
+            xywh {558 175 85 20} labelsize 12
+          }
+          Fl_Box bx_wiz_ca {
+            xywh {283 205 360 80} labelsize 12 align 149
+          }
+          Fl_Box {} {
+            label {Only needed if your mail server's certificate comes from a local or private certificate authority, such as one your organization runs: choose that CA's certificate (a PEM or DER file) so Hawthorn trusts it. Servers with a certificate from a public CA need nothing here. More can be added later under Config, Certificates.}
+            xywh {283 30 360 135} labelsize 12 align 149
+          }
+          Fl_Group {} {open
+            xywh {282 291 363 27}
+          } {
+            Fl_Box {} {
+              label {Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet}
+              xywh {282 291 363 15} labelsize 10
+            }
+            Fl_Box {} {
+              label {Licensed under the GNU GPL, version 3 or later}
+              xywh {282 303 363 15} labelsize 10
+            }
+          }
+        }
+        Fl_Group gr_wiz06 {open
           xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
         } {
           Fl_Box {} {

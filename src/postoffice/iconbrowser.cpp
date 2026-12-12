@@ -126,6 +126,11 @@ Fl_Iconbrowser::Fl_Iconbrowser (int x, int y, int w, int h, const char *label) :
 	box (FL_NO_BOX);
 	Contents = new WidgetList (&Scroll);
 	Fl_Group::end();
+	// Hawthorn: used with the mouse only. Keyboard navigation (Return in a
+	// field next to it moves on with FL_Down) went into its rows, and
+	// crashed in the file requester after it had refilled the list.
+	clear_visible_focus ();
+	Scroll.clear_visible_focus ();
 }
 
 Fl_Iconbrowser::~Fl_Iconbrowser (void)
@@ -187,6 +192,7 @@ void Fl_Iconbrowser::add (const char *_label, Fl_Pixmap *_icon, void *_userdata)
 	Icon->box (FL_NO_BOX);
 	Icon->down_box (FL_NO_BOX);
 	Icon->callback ((Fl_Callback *) cb_click, (void *) this);
+	Icon->clear_visible_focus ();
 	_icon->label (Icon);
 	
 	Fl_Button *Label = new Fl_Button (x()+16 + MARGIN, ypos, w()-16, 16, Text);
@@ -200,6 +206,7 @@ void Fl_Iconbrowser::add (const char *_label, Fl_Pixmap *_icon, void *_userdata)
 	Label->when (FL_WHEN_CHANGED);
 	Label->selection_color (selection_color());
 	Label->down_box (FL_NO_BOX);
+	Label->clear_visible_focus ();
 	
 	Group->end ();
 	Scroll.end();

@@ -7006,6 +7006,12 @@ Fl_Group *gr_wiz01=(Fl_Group *)0;
 
 Fl_Group *gr_wiz02=(Fl_Group *)0;
 
+Fl_Input *in_wiz_name=(Fl_Input *)0;
+
+Fl_Input *in_wiz_email=(Fl_Input *)0;
+
+Fl_Input *in_wiz_signature=(Fl_Input *)0;
+
 Fl_Group *gr_wiz03=(Fl_Group *)0;
 
 Fl_Choice *ch_wiz_servertype=(Fl_Choice *)0;
@@ -7016,7 +7022,53 @@ Fl_Menu_Item menu_ch_wiz_servertype[] = {
  {0,0,0,0,0,0,0,0,0}
 };
 
+Fl_Input *in_wiz_host=(Fl_Input *)0;
+
+Fl_Choice *ch_wiz_insec=(Fl_Choice *)0;
+
+Fl_Menu_Item menu_ch_wiz_insec[] = {
+ {"TLS (port 995)", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {"STARTTLS (port 110)", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {0,0,0,0,0,0,0,0,0}
+};
+
+Fl_Input *in_wiz_user=(Fl_Input *)0;
+
+Fl_Input *in_wiz_pass=(Fl_Input *)0;
+
 Fl_Group *gr_wiz04=(Fl_Group *)0;
+
+Fl_Choice *ch_wiz_sendwith=(Fl_Choice *)0;
+
+Fl_Menu_Item menu_ch_wiz_sendwith[] = {
+ {"Hawthorn\'s SMTP client", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {"This computer\'s mail program", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {0,0,0,0,0,0,0,0,0}
+};
+
+Fl_Group *gr_wiz_smtp=(Fl_Group *)0;
+
+Fl_Input *in_wiz_smtphost=(Fl_Input *)0;
+
+Fl_Choice *ch_wiz_outsec=(Fl_Choice *)0;
+
+Fl_Menu_Item menu_ch_wiz_outsec[] = {
+ {"TLS (port 465)", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {"STARTTLS (port 587)", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {0,0,0,0,0,0,0,0,0}
+};
+
+Fl_Input *in_wiz_smtpuser=(Fl_Input *)0;
+
+Fl_Input *in_wiz_smtppass=(Fl_Input *)0;
+
+Fl_Group *gr_wiz05=(Fl_Group *)0;
+
+Fl_Output *out_wiz_ca=(Fl_Output *)0;
+
+Fl_Box *bx_wiz_ca=(Fl_Box *)0;
+
+Fl_Group *gr_wiz06=(Fl_Group *)0;
 
 Fl_Button *bt_wiz_next=(Fl_Button *)0;
 
@@ -7065,13 +7117,13 @@ Fl_Window* make_wizard() {
           gr_wiz02->box(FL_THIN_DOWN_BOX);
           gr_wiz02->color(FL_LIGHT1);
           gr_wiz02->hide();
-          { Fl_Input* o = new Fl_Input(413, 30, 230, 20, "Your Name");
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/realname"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
+          { in_wiz_name = new Fl_Input(413, 30, 230, 20, "Your Name");
+            in_wiz_name->labelfont(1);
+            in_wiz_name->labelsize(12);
+            in_wiz_name->textsize(12);
+            in_wiz_name->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/realname"));
+            in_wiz_name->when(FL_WHEN_CHANGED);
+          } // Fl_Input* in_wiz_name
           { Fl_Input* o = new Fl_Input(413, 55, 230, 20, "Your Organization");
             o->labelfont(1);
             o->labelsize(12);
@@ -7079,16 +7131,24 @@ Fl_Window* make_wizard() {
             o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/organization"));
             o->when(FL_WHEN_CHANGED);
           } // Fl_Input* o
-          { Fl_Input* o = new Fl_Input(413, 95, 230, 20, "Your Email Address");
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/mailfrom"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
-          { Fl_Box* o = new Fl_Box(283, 130, 360, 70, "This information will be used to set up an \'Identity\' in the program. The E"
-"mail Address should be one you can receive mail on. You can add more identitie"
-"s or change the default one from the configuration panel under \"Identities\".");
+          { in_wiz_email = new Fl_Input(413, 80, 230, 20, "Your Email Address");
+            in_wiz_email->labelfont(1);
+            in_wiz_email->labelsize(12);
+            in_wiz_email->textsize(12);
+            in_wiz_email->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/mailfrom"));
+            in_wiz_email->when(FL_WHEN_CHANGED);
+          } // Fl_Input* in_wiz_email
+          { in_wiz_signature = new Fl_Input(413, 105, 230, 70, "Signature");
+            in_wiz_signature->type(4);
+            in_wiz_signature->labelfont(1);
+            in_wiz_signature->labelsize(12);
+            in_wiz_signature->textsize(12);
+            in_wiz_signature->callback((Fl_Callback*)cb_wiz_signature);
+            in_wiz_signature->when(FL_WHEN_CHANGED);
+          } // Fl_Input* in_wiz_signature
+          { Fl_Box* o = new Fl_Box(283, 185, 360, 100, "Your name and email address are needed for the mail you send. The organizatio"
+"n and the signature (added under your messages) can stay empty. More identitie"
+"s can be added later in Config.");
             o->labelsize(12);
             o->align(Fl_Align(133|FL_ALIGN_INSIDE));
           } // Fl_Box* o
@@ -7107,7 +7167,7 @@ Fl_Window* make_wizard() {
           gr_wiz03->box(FL_THIN_DOWN_BOX);
           gr_wiz03->color(FL_LIGHT1);
           gr_wiz03->hide();
-          { ch_wiz_servertype = new Fl_Choice(413, 30, 120, 20, "Server type");
+          { ch_wiz_servertype = new Fl_Choice(413, 30, 230, 20, "Server type");
             ch_wiz_servertype->down_box(FL_BORDER_BOX);
             ch_wiz_servertype->labelfont(1);
             ch_wiz_servertype->labelsize(12);
@@ -7115,32 +7175,40 @@ Fl_Window* make_wizard() {
             ch_wiz_servertype->callback((Fl_Callback*)cb_wiz_servertype);
             ch_wiz_servertype->menu(menu_ch_wiz_servertype);
           } // Fl_Choice* ch_wiz_servertype
-          { Fl_Input* o = new Fl_Input(413, 55, 230, 20, "Server address");
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/host"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
-          { Fl_Input* o = new Fl_Input(413, 80, 230, 20, "Username");
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/user"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
-          { Fl_Input* o = new Fl_Input(413, 105, 230, 20, "Password");
-            o->type(5);
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/pass"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
-          { Fl_Box* o = new Fl_Box(283, 135, 360, 150, "This creates the mailbox you receive mail in. POP3 downloads your mail; IMAP4"
-" keeps it on the server, with its folders. Hawthorn connects with TLS (port 99"
-"5 or 993); this can be changed later under Config. With no password, Hawthorn "
-"asks for it when it connects. Leave the server address empty to skip this.");
+          { in_wiz_host = new Fl_Input(413, 55, 230, 20, "Server address");
+            in_wiz_host->labelfont(1);
+            in_wiz_host->labelsize(12);
+            in_wiz_host->textsize(12);
+            in_wiz_host->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/host"));
+            in_wiz_host->when(FL_WHEN_CHANGED);
+          } // Fl_Input* in_wiz_host
+          { ch_wiz_insec = new Fl_Choice(413, 80, 230, 20, "Encryption");
+            ch_wiz_insec->down_box(FL_BORDER_BOX);
+            ch_wiz_insec->labelfont(1);
+            ch_wiz_insec->labelsize(12);
+            ch_wiz_insec->textsize(12);
+            ch_wiz_insec->callback((Fl_Callback*)cb_wiz_insec);
+            ch_wiz_insec->menu(menu_ch_wiz_insec);
+          } // Fl_Choice* ch_wiz_insec
+          { in_wiz_user = new Fl_Input(413, 105, 230, 20, "Username");
+            in_wiz_user->labelfont(1);
+            in_wiz_user->labelsize(12);
+            in_wiz_user->textsize(12);
+            in_wiz_user->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/user"));
+            in_wiz_user->when(FL_WHEN_CHANGED);
+          } // Fl_Input* in_wiz_user
+          { in_wiz_pass = new Fl_Input(413, 130, 230, 20, "Password");
+            in_wiz_pass->type(5);
+            in_wiz_pass->labelfont(1);
+            in_wiz_pass->labelsize(12);
+            in_wiz_pass->textsize(12);
+            in_wiz_pass->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/pass"));
+            in_wiz_pass->when(FL_WHEN_CHANGED);
+          } // Fl_Input* in_wiz_pass
+          { Fl_Box* o = new Fl_Box(283, 160, 360, 125, "This creates the mailbox you receive mail in. POP3 downloads your mail; IMAP4"
+" keeps it on the server. Your provider says which encryption to use (TLS is us"
+"ual). With no password, Hawthorn asks for it when it connects. Leave the addre"
+"ss empty to skip this.");
             o->labelsize(12);
             o->align(Fl_Align(133|FL_ALIGN_INSIDE));
           } // Fl_Box* o
@@ -7159,6 +7227,105 @@ Fl_Window* make_wizard() {
           gr_wiz04->box(FL_THIN_DOWN_BOX);
           gr_wiz04->color(FL_LIGHT1);
           gr_wiz04->hide();
+          { ch_wiz_sendwith = new Fl_Choice(413, 30, 230, 20, "Send mail with");
+            ch_wiz_sendwith->down_box(FL_BORDER_BOX);
+            ch_wiz_sendwith->labelfont(1);
+            ch_wiz_sendwith->labelsize(12);
+            ch_wiz_sendwith->textsize(12);
+            ch_wiz_sendwith->callback((Fl_Callback*)cb_wiz_sendwith);
+            ch_wiz_sendwith->menu(menu_ch_wiz_sendwith);
+          } // Fl_Choice* ch_wiz_sendwith
+          { gr_wiz_smtp = new Fl_Group(283, 55, 360, 95);
+            { in_wiz_smtphost = new Fl_Input(413, 55, 230, 20, "SMTP server");
+              in_wiz_smtphost->labelfont(1);
+              in_wiz_smtphost->labelsize(12);
+              in_wiz_smtphost->textsize(12);
+              in_wiz_smtphost->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/smtp_host"));
+              in_wiz_smtphost->when(FL_WHEN_CHANGED);
+            } // Fl_Input* in_wiz_smtphost
+            { ch_wiz_outsec = new Fl_Choice(413, 80, 230, 20, "Encryption");
+              ch_wiz_outsec->down_box(FL_BORDER_BOX);
+              ch_wiz_outsec->labelfont(1);
+              ch_wiz_outsec->labelsize(12);
+              ch_wiz_outsec->textsize(12);
+              ch_wiz_outsec->callback((Fl_Callback*)cb_wiz_outsec);
+              ch_wiz_outsec->menu(menu_ch_wiz_outsec);
+            } // Fl_Choice* ch_wiz_outsec
+            { in_wiz_smtpuser = new Fl_Input(413, 105, 230, 20, "Username");
+              in_wiz_smtpuser->labelfont(1);
+              in_wiz_smtpuser->labelsize(12);
+              in_wiz_smtpuser->textsize(12);
+              in_wiz_smtpuser->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/smtp_user"));
+              in_wiz_smtpuser->when(FL_WHEN_CHANGED);
+            } // Fl_Input* in_wiz_smtpuser
+            { in_wiz_smtppass = new Fl_Input(413, 130, 230, 20, "Password");
+              in_wiz_smtppass->type(5);
+              in_wiz_smtppass->labelfont(1);
+              in_wiz_smtppass->labelsize(12);
+              in_wiz_smtppass->textsize(12);
+              in_wiz_smtppass->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/identities/001/smtp_pass"));
+              in_wiz_smtppass->when(FL_WHEN_CHANGED);
+            } // Fl_Input* in_wiz_smtppass
+            gr_wiz_smtp->end();
+          } // Fl_Group* gr_wiz_smtp
+          { Fl_Box* o = new Fl_Box(283, 160, 360, 125, "Most providers want Hawthorn\'s SMTP client: give their SMTP server (such as "
+"smtp.example.org), usually with the same login as for incoming mail. Choose th"
+"is computer\'s mail program only if it already sends mail. This can be changed"
+" later in Config.");
+            o->labelsize(12);
+            o->align(Fl_Align(133|FL_ALIGN_INSIDE));
+          } // Fl_Box* o
+          { Fl_Group* o = new Fl_Group(282, 291, 363, 27);
+            { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
+              o->labelsize(10);
+            } // Fl_Box* o
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "Licensed under the GNU GPL, version 3 or later");
+              o->labelsize(10);
+            } // Fl_Box* o
+            o->end();
+          } // Fl_Group* o
+          gr_wiz04->end();
+        } // Fl_Group* gr_wiz04
+        { gr_wiz05 = new Fl_Group(273, 20, 380, 307);
+          gr_wiz05->box(FL_THIN_DOWN_BOX);
+          gr_wiz05->color(FL_LIGHT1);
+          gr_wiz05->hide();
+          { out_wiz_ca = new Fl_Output(413, 175, 140, 20, "CA certificate");
+            out_wiz_ca->labelfont(1);
+            out_wiz_ca->labelsize(12);
+            out_wiz_ca->textsize(12);
+          } // Fl_Output* out_wiz_ca
+          { Fl_Button* o = new Fl_Button(558, 175, 85, 20, "Choose...");
+            o->labelsize(12);
+            o->callback((Fl_Callback*)cb_wiz_ca);
+          } // Fl_Button* o
+          { bx_wiz_ca = new Fl_Box(283, 205, 360, 80);
+            bx_wiz_ca->labelsize(12);
+            bx_wiz_ca->align(Fl_Align(133|FL_ALIGN_INSIDE));
+          } // Fl_Box* bx_wiz_ca
+          { Fl_Box* o = new Fl_Box(283, 30, 360, 135, "Only needed if your mail server\'s certificate comes from a local or private "
+"certificate authority, such as one your organization runs: choose that CA\'s c"
+"ertificate (a PEM or DER file) so Hawthorn trusts it. Servers with a certifica"
+"te from a public CA need nothing here. More can be added later under Config, C"
+"ertificates.");
+            o->labelsize(12);
+            o->align(Fl_Align(133|FL_ALIGN_INSIDE));
+          } // Fl_Box* o
+          { Fl_Group* o = new Fl_Group(282, 291, 363, 27);
+            { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
+              o->labelsize(10);
+            } // Fl_Box* o
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "Licensed under the GNU GPL, version 3 or later");
+              o->labelsize(10);
+            } // Fl_Box* o
+            o->end();
+          } // Fl_Group* o
+          gr_wiz05->end();
+        } // Fl_Group* gr_wiz05
+        { gr_wiz06 = new Fl_Group(273, 20, 380, 307);
+          gr_wiz06->box(FL_THIN_DOWN_BOX);
+          gr_wiz06->color(FL_LIGHT1);
+          gr_wiz06->hide();
           { Fl_Box* o = new Fl_Box(283, 100, 360, 95, "These create a few useful settings for the new mailbox. With POP3, folders wi"
 "th filters can keep mail from mailing lists and bounced messages apart; IMAP4 "
 "uses the server\'s folders. Leave automatic checking off if you want to work o"
@@ -7214,8 +7381,8 @@ Fl_Window* make_wizard() {
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          gr_wiz04->end();
-        } // Fl_Group* gr_wiz04
+          gr_wiz06->end();
+        } // Fl_Group* gr_wiz06
         o->end();
       } // Fl_Group* o
       o->end();

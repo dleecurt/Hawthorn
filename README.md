@@ -394,9 +394,12 @@ render the PNGs, the built-in window icon and the banner again.
 
 ## Using it
 
-On first start a wizard asks for your name and e-mail address and,
-optionally, the server you receive mail from (POP3 or IMAP4, its address,
-user name and password; TLS on the usual port, which Config can change). Settings live in
+On first start a wizard sets up what is needed to receive and send mail:
+your name, e-mail address and signature; the server you receive mail from
+(POP3 or IMAP4, with TLS or STARTTLS); how mail is sent (Hawthorn's SMTP
+client with your provider's server, or this computer's mail program); and,
+if your servers use a certificate from a private CA, that CA's certificate.
+Everything can be changed later in Config. Settings live in
 `~/.hawthorn/resource.rc`. Remove or rename `~/.hawthorn` to start
 over.
 
@@ -1229,6 +1232,15 @@ See the git history for details. In summary:
     Reply All label no longer runs into its icon, and the Certificates
     tab's text, the Mailboxes tab's expiry note and the Style tab's labels
     fit.
+  - 1.0.0-rc10: the setup wizard now covers everything needed to send
+    and receive mail: a signature on the identity page (name and email
+    address are required), TLS or STARTTLS for the incoming server, a
+    new page for outgoing mail (Hawthorn's SMTP client with server,
+    encryption and login, filled in from the incoming login, or this
+    computer's mail program), and a page to add a private CA's
+    certificate. Closing the wizard window no longer leaves Hawthorn
+    waiting. Pressing Return in the file requester's folder field could
+    crash it.
 
 ## Reporting bugs
 
