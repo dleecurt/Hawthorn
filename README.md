@@ -1212,6 +1212,14 @@ See the git history for details. In summary:
     removed until encryption comes in 1.1. If FLTK 1.3 is installed
     alongside FLTK 1.4, the build now uses FLTK 1.4's headers, and stops
     with a clear message if it can only find older ones.
+  - Since rc7: settings values with a `"`, a backslash or a line break
+    (a name like `Lee "Dee" Curtis`, a password with a quote) are saved
+    escaped and read back whole; they were cut off at the quote. The
+    Language tab, which was not connected to anything, is hidden until
+    translations come in 1.1. Two Config → Mailfolders buttons that did
+    nothing are removed (folders are renamed as you type), and the grips
+    and the Mailboxes headers no longer press in like buttons. Renaming
+    a subfolder with a long name renamed the wrong entry.
 
 ## Reporting bugs
 

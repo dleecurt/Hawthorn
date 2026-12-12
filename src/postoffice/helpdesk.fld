@@ -609,7 +609,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
             Fl_Group {} {open
               xywh {0 175 855 21}
             } {
-              Fl_Button bt_tearmessage {
+              Fl_Box bt_tearmessage {
                 image {icons/bar2.xpm} compress_image 1 xywh {0 175 10 20} box THIN_UP_BOX
               }
               Fl_Group {} {open
@@ -733,7 +733,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
               Fl_Group {} {open
                 xywh {0 40 180 20}
               } {
-                Fl_Button {} {
+                Fl_Box {} {
                   label Mailboxes
                   xywh {10 40 150 20} box THIN_UP_BOX labelsize 12 align 20 resizable
                   code0 {xloc(o, "mailboxes");}
@@ -1037,7 +1037,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
           callback cb_compose_paste_b
           tooltip {Paste the clipboard} image {icons/editpaste.xpm} compress_image 1 xywh {130 20 30 20} box THIN_UP_BOX down_box THIN_DOWN_BOX align 16
         }
-        Fl_Button {} {
+        Fl_Box {} {
           image {icons/bar2.xpm} compress_image 1 xywh {0 20 10 20} box THIN_UP_BOX
         }
         Fl_Button bt_compose_menu_expand {
@@ -1155,7 +1155,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
           callback cb_compose_paste_b
           tooltip {Paste the clipboard} image {icons/editpaste.xpm} compress_image 1 xywh {370 20 90 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME align 20
         }
-        Fl_Button {} {
+        Fl_Box {} {
           image {icons/bar2.xpm} compress_image 1 xywh {0 20 10 20} box THIN_UP_BOX
         }
         Fl_Button bt_compose_menu_shrink {
@@ -1307,7 +1307,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
     xywh {145 801 174 223} type Single hide resizable
     code0 {xloc(o, "mailboxes");}
   } {
-    Fl_Button {} {
+    Fl_Box {} {
       label Mailboxes
       xywh {0 0 175 20} box THIN_UP_BOX labelsize 12 align 20
       code0 {xloc(o, "mailboxes");}
@@ -1873,14 +1873,11 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
         } {
           Fl_Input in_prefs_mailfolders_foldername {
             callback cb_prefs_mailfolders_foldername
-            xywh {230 215 105 20} labelsize 12 when 1 textsize 12
+            xywh {230 215 125 20} labelsize 12 when 1 textsize 12
           }
           Fl_Button bt_prefs_mailfolders_folderdel {
             callback cb_prefs_mailfolder_folder_del
             image {icons/eraser.xpm} compress_image 1 xywh {375 215 20 20} labelsize 12
-          }
-          Fl_Button {} {
-            image {icons/centrejust.xpm} compress_image 1 xywh {335 215 20 20} labelsize 12
           }
         }
         Fl_Button bt_prefs_mailfolders_folderadd {
@@ -1902,14 +1899,11 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
         } {
           Fl_Input in_prefs_mailfolders_subname {
             callback cb_prefs_mailfolders_subname
-            xywh {445 215 115 20} labelsize 12 when 1 textsize 12
+            xywh {445 215 135 20} labelsize 12 when 1 textsize 12
           }
           Fl_Button prefs_mailfolders_subdel {
             callback cb_prefs_mailfolders_sub_del
             image {icons/eraser.xpm} compress_image 1 xywh {600 215 20 20} labelsize 12
-          }
-          Fl_Button {} {
-            image {icons/centrejust.xpm} compress_image 1 xywh {560 215 20 20}
           }
         }
         Fl_Button bt_prefs_mailfolders_subadd {

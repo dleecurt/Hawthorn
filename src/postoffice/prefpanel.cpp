@@ -455,6 +455,9 @@ void cb_configure (Fl_Button */*b*/, void */*d*/)
 	bt_prefs_mailfolders_folderadd->deactivate();
 	bt_prefs_mailfolders_newsub->deactivate();
 	
+	// Hawthorn: the Language tab is not connected to anything yet; it comes
+	// back with translations in 1.1.
+	if (gr_prefs_language->parent () == tb_prefs) tb_prefs->remove (gr_prefs_language);
 	tb_prefs->value(gr_prefs_mailboxes);
 	cb_prefs_tab (tb_prefs, NULL);
 	win_prefs->show();
@@ -899,7 +902,6 @@ void cb_prefs_mailfolders_subname (Fl_Input *in, void */*v*/)
 	int isub;
 	char *sub;
 	char *val = (char *) in->value();
-	char buf[256], buf2[256], buf3[512];
 	
 	if (strlen (val) > 1)
 	{
@@ -911,16 +913,18 @@ void cb_prefs_mailfolders_subname (Fl_Input *in, void */*v*/)
 			if (isub)
 			{
 				sub = (char *) br_prefs_mailfolders_subfolders->text (isub);
-				snprintf (buf, sizeof (buf), "%s:%s", folder, sub);
-				snprintf (buf2, sizeof (buf2), "%s:%s", folder, val);
-				PREFS_FCURRENTBOX->Get_collection ("folders")->Rename (buf, buf2);
+				// Hawthorn: strings (0.7.3 used 256-byte buffers, so a long
+				// name renamed a cut-short entry).
+				std::string buf = std::string (folder) + ":" + sub;
+				std::string buf2 = std::string (folder) + ":" + val;
+				PREFS_FCURRENTBOX->Get_collection ("folders")->Rename (buf.c_str (), buf2.c_str ());
 				br_prefs_mailfolders_subfolders->text (isub, val);
-				snprintf (buf3, sizeof (buf3), "%s|%s", buf, buf2);
+				std::string buf3 = buf + "|" + buf2;
 				int imailbox = br_prefs_mailfolders_mailboxes->value();
 				if (imailbox)
 				{
 					char *mailbox = (char *) br_prefs_mailfolders_mailboxes->text (imailbox);
-					JOURNAL.Add (_FOLDER|_RENAME, buf3, mailbox); // FIXME
+					JOURNAL.Add (_FOLDER|_RENAME, buf3.c_str (), mailbox); // FIXME
 					PREFS_MBOX_CHANGE=1;
 				}
 			}	

@@ -136,9 +136,21 @@ void Var::Load (FILE *F)
 			if (ps < n) ++ps;
 			while (ps < n && (unsigned char) Buffer[ps] <= ' ') ++ps;
 			if (ps < n && Buffer[ps] == '\"') ++ps;
-			start = ps;
-			while (ps < n && Buffer[ps] != '\"' && (unsigned char) Buffer[ps] >= ' ') ++ps;
-			Set_char (name.c_str (), line.substr (start, ps - start).c_str ());
+			// \" \\ \n \r are escapes (see Save); any other backslash is
+			// kept as it is, as files written by earlier versions have them.
+			std::string value;
+			while (ps < n && Buffer[ps] != '\"' && (unsigned char) Buffer[ps] >= ' ')
+			{
+				if (Buffer[ps] == '\\' && ps + 1 < n)
+				{
+					char e = Buffer[ps+1];
+					if (e == '"' || e == '\\') { value += e; ps += 2; continue; }
+					if (e == 'n') { value += '\n'; ps += 2; continue; }
+					if (e == 'r') { value += '\r'; ps += 2; continue; }
+				}
+				value += Buffer[ps++];
+			}
+			Set_char (name.c_str (), value.c_str ());
 		}
 		else if (strchr (Buffer, '{'))
 		{
@@ -187,7 +199,17 @@ void Var::Save (FILE *F, int indent)
 		}
 		else
 		{
-			fprintf (F, "%s = \"%s\"\n", myValue->Name, myValue->Get_char());
+			// Hawthorn: quotes, backslashes and line breaks escaped, so a
+			// value with them reads back whole (0.7.3 cut it at the quote).
+			fprintf (F, "%s = \"", myValue->Name);
+			for (const char *s = myValue->Get_char(); s && *s; ++s)
+			{
+				if (*s == '"' || *s == '\\') { fputc ('\\', F); fputc (*s, F); }
+				else if (*s == '\n') fputs ("\\n", F);
+				else if (*s == '\r') fputs ("\\r", F);
+				else fputc (*s, F);
+			}
+			fputs ("\"\n", F);
 		}
 		myValue = myValue->Next;
 	}

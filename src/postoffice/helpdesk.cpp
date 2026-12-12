@@ -629,7 +629,7 @@ Fl_Tile *tile_all=(Fl_Tile *)0;
 
 Fl_Group *gr_message=(Fl_Group *)0;
 
-Fl_Button *bt_tearmessage=(Fl_Button *)0;
+Fl_Box *bt_tearmessage=(Fl_Box *)0;
 
 Fl_Button *bt_mdi_0=(Fl_Button *)0;
 
@@ -1128,10 +1128,10 @@ Fl_Window* make_window() {
           tile_all->when(FL_WHEN_NEVER);
           { gr_message = new Fl_Group(0, 175, 855, 376);
             { Fl_Group* o = new Fl_Group(0, 175, 855, 21);
-              { bt_tearmessage = new Fl_Button(0, 175, 10, 20);
+              { bt_tearmessage = new Fl_Box(0, 175, 10, 20);
                 bt_tearmessage->box(FL_THIN_UP_BOX);
                 bt_tearmessage->image( image_bar2() );
-              } // Fl_Button* bt_tearmessage
+              } // Fl_Box* bt_tearmessage
               { Fl_Group* o = new Fl_Group(10, 175, 845, 21);
                 o->box(FL_THIN_UP_BOX);
                 { Fl_Group* o = new Fl_Group(12, 177, 806, 17);
@@ -1262,13 +1262,13 @@ Fl_Window* make_window() {
             tile_lists->when(FL_WHEN_NEVER);
             { gr_folderlist = new Fl_Group(0, 40, 180, 135);
               { Fl_Group* o = new Fl_Group(0, 40, 180, 20);
-                { Fl_Button* o = new Fl_Button(10, 40, 150, 20, "Mailboxes");
+                { Fl_Box* o = new Fl_Box(10, 40, 150, 20, "Mailboxes");
                   o->box(FL_THIN_UP_BOX);
                   o->labelsize(12);
                   o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
                   Fl_Group::current()->resizable(o);
                   xloc(o, "mailboxes");
-                } // Fl_Button* o
+                } // Fl_Box* o
                 { bt_tearfolders = new Fl_Button(0, 40, 10, 20);
                   bt_tearfolders->tooltip("Click to move the folder list into its own window. Close that window, or unti"
 "ck View -> Folder List in Own Window, to put it back.");
@@ -2111,10 +2111,10 @@ Fl_Window* make_compose_window() {
           o->callback((Fl_Callback*)cb_compose_paste_b);
           o->align(Fl_Align(FL_ALIGN_CENTER|FL_ALIGN_INSIDE));
         } // Fl_Button* o
-        { Fl_Button* o = new Fl_Button(0, 20, 10, 20);
+        { Fl_Box* o = new Fl_Box(0, 20, 10, 20);
           o->box(FL_THIN_UP_BOX);
           o->image( image_bar2() );
-        } // Fl_Button* o
+        } // Fl_Box* o
         { bt_compose_menu_expand = new Fl_Button(160, 20, 20, 20, "@-2>");
           bt_compose_menu_expand->box(FL_THIN_UP_BOX);
           bt_compose_menu_expand->callback((Fl_Callback*)cb_compose_menu_expand);
@@ -2282,10 +2282,10 @@ Fl_Window* make_compose_window() {
           o->callback((Fl_Callback*)cb_compose_paste_b);
           o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
         } // Fl_Button* o
-        { Fl_Button* o = new Fl_Button(0, 20, 10, 20);
+        { Fl_Box* o = new Fl_Box(0, 20, 10, 20);
           o->box(FL_THIN_UP_BOX);
           o->image( image_bar2() );
-        } // Fl_Button* o
+        } // Fl_Box* o
         { bt_compose_menu_shrink = new Fl_Button(550, 20, 20, 20, "@-2<");
           bt_compose_menu_shrink->box(FL_THIN_UP_BOX);
           bt_compose_menu_shrink->callback((Fl_Callback*)cb_compose_menu_shrink);
@@ -2480,12 +2480,12 @@ Fl_Window* make_folderlist_window() {
   Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)->Get_collection ("postoffice");
   { Fl_Window* o = new Fl_Window(174, 223, "Mailboxes");
     w = o; (void)w;
-    { Fl_Button* o = new Fl_Button(0, 0, 175, 20, "Mailboxes");
+    { Fl_Box* o = new Fl_Box(0, 0, 175, 20, "Mailboxes");
       o->box(FL_THIN_UP_BOX);
       o->labelsize(12);
       o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
       xloc(o, "mailboxes");
-    } // Fl_Button* o
+    } // Fl_Box* o
     { br_winfolderlist = new Fl_Scroll(0, 20, 175, 205);
       br_winfolderlist->type(2);
       br_winfolderlist->box(FL_DOWN_BOX);
@@ -4183,39 +4183,6 @@ Fl_Input *in_prefs_mailfolders_foldername=(Fl_Input *)0;
 
 Fl_Button *bt_prefs_mailfolders_folderdel=(Fl_Button *)0;
 
-static const char *idata_centrejust[] = {
-"21 21 2 1",
-"# c #000000",
-". c None",
-".....................",
-".....................",
-".....................",
-".....................",
-"....#############....",
-".....................",
-".....############....",
-".....................",
-"......##########.....",
-".....................",
-"....#############....",
-".....................",
-".....############....",
-".....................",
-"....#############....",
-".....................",
-".......########......",
-".....................",
-".....................",
-".....................",
-"....................."
-};
-static Fl_Image *image_centrejust() {
-  static Fl_Image *image = NULL;
-  if (!image)
-    image = new Fl_Pixmap(idata_centrejust);
-  return image;
-}
-
 Fl_Button *bt_prefs_mailfolders_folderadd=(Fl_Button *)0;
 
 Fl_Button *bt_prefs_mailfolders_newsub=(Fl_Button *)0;
@@ -5066,7 +5033,7 @@ Fl_Window* make_prefs_window() {
         } // Fl_Iconbrowser* br_prefs_mailfolders_folders
         { gr_prefs_mailfolders_folderset = new Fl_Group(230, 215, 165, 20);
           gr_prefs_mailfolders_folderset->deactivate();
-          { in_prefs_mailfolders_foldername = new Fl_Input(230, 215, 105, 20);
+          { in_prefs_mailfolders_foldername = new Fl_Input(230, 215, 125, 20);
             in_prefs_mailfolders_foldername->labelsize(12);
             in_prefs_mailfolders_foldername->textsize(12);
             in_prefs_mailfolders_foldername->callback((Fl_Callback*)cb_prefs_mailfolders_foldername);
@@ -5077,10 +5044,6 @@ Fl_Window* make_prefs_window() {
             bt_prefs_mailfolders_folderdel->labelsize(12);
             bt_prefs_mailfolders_folderdel->callback((Fl_Callback*)cb_prefs_mailfolder_folder_del);
           } // Fl_Button* bt_prefs_mailfolders_folderdel
-          { Fl_Button* o = new Fl_Button(335, 215, 20, 20);
-            o->image( image_centrejust() );
-            o->labelsize(12);
-          } // Fl_Button* o
           gr_prefs_mailfolders_folderset->end();
         } // Fl_Group* gr_prefs_mailfolders_folderset
         { bt_prefs_mailfolders_folderadd = new Fl_Button(355, 215, 20, 20);
@@ -5108,7 +5071,7 @@ Fl_Window* make_prefs_window() {
         } // Fl_Iconbrowser* br_prefs_mailfolders_subfolders
         { gr_prefs_mailfolders_subset = new Fl_Group(445, 215, 175, 20);
           gr_prefs_mailfolders_subset->deactivate();
-          { in_prefs_mailfolders_subname = new Fl_Input(445, 215, 115, 20);
+          { in_prefs_mailfolders_subname = new Fl_Input(445, 215, 135, 20);
             in_prefs_mailfolders_subname->labelsize(12);
             in_prefs_mailfolders_subname->textsize(12);
             in_prefs_mailfolders_subname->callback((Fl_Callback*)cb_prefs_mailfolders_subname);
@@ -5119,9 +5082,6 @@ Fl_Window* make_prefs_window() {
             prefs_mailfolders_subdel->labelsize(12);
             prefs_mailfolders_subdel->callback((Fl_Callback*)cb_prefs_mailfolders_sub_del);
           } // Fl_Button* prefs_mailfolders_subdel
-          { Fl_Button* o = new Fl_Button(560, 215, 20, 20);
-            o->image( image_centrejust() );
-          } // Fl_Button* o
           gr_prefs_mailfolders_subset->end();
         } // Fl_Group* gr_prefs_mailfolders_subset
         { bt_prefs_mailfolders_subadd = new Fl_Button(580, 215, 20, 20);
