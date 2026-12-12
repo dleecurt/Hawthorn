@@ -1241,7 +1241,7 @@ See the git history for details. In summary:
     certificate. Closing the wizard window no longer leaves Hawthorn
     waiting. Pressing Return in the file requester's folder field could
     crash it.
-  - Since rc10: the wizard's last page greys out what does not apply
+  - 1.0.0-rc11: the wizard's last page greys out what does not apply
     (the folder options for IMAP4, everything when no incoming mailbox
     was set up) and says why. Its mailing-list and bounce folders work
     with today's mail: lists are recognised by their List-Id header and
