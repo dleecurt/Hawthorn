@@ -815,17 +815,17 @@ Fl_Window* make_window() {
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(282, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(282, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(294, 20, 68, 20);
+            { Fl_Button* o = new Fl_Button(294, 20, 68, 20);
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_forward);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(283, 21, 29, 18);
+            { Fl_Box* o = new Fl_Box(295, 21, 29, 18);
               o->image( image_forward() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(308, 21, 41, 18, "Fwd");
+            { Fl_Box* o = new Fl_Box(320, 21, 41, 18, "Fwd");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "fwd");
@@ -849,8 +849,8 @@ Fl_Window* make_window() {
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(214, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(214, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(214, 20, 80, 20);
+            { Fl_Button* o = new Fl_Button(214, 20, 80, 20);
               o->tooltip("Reply to the sender and everyone the message went to");
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
@@ -860,129 +860,129 @@ Fl_Window* make_window() {
               o->image( image_replyall() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(238, 21, 43, 18, "Reply All");
+            { Fl_Box* o = new Fl_Box(244, 21, 49, 18, "Reply All");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "reply_all");
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(418, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(418, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(430, 20, 68, 20);
+            { Fl_Button* o = new Fl_Button(430, 20, 68, 20);
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_delete);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(419, 21, 23, 18);
+            { Fl_Box* o = new Fl_Box(431, 21, 23, 18);
               o->image( image_delete() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(444, 21, 41, 18, "Delete");
+            { Fl_Box* o = new Fl_Box(456, 21, 41, 18, "Delete");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "dlte");
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(350, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(350, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(362, 20, 68, 20);
+            { Fl_Button* o = new Fl_Button(362, 20, 68, 20);
               o->tooltip("Send the message on unchanged to someone else");
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_redirect);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(351, 21, 23, 18);
+            { Fl_Box* o = new Fl_Box(363, 21, 23, 18);
               o->image( image_move() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(371, 21, 46, 18, "Redir");
+            { Fl_Box* o = new Fl_Box(383, 21, 46, 18, "Redir");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "redir");
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(486, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(486, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(498, 20, 68, 20);
+            { Fl_Button* o = new Fl_Button(498, 20, 68, 20);
               o->tooltip("Flag or unflag the selected messages (Maildir)");
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_mark);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(487, 21, 29, 18);
+            { Fl_Box* o = new Fl_Box(499, 21, 29, 18);
               o->image( image_stamp() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(512, 21, 41, 18, "Mark");
+            { Fl_Box* o = new Fl_Box(524, 21, 41, 18, "Mark");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "mark");
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(554, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(554, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(566, 20, 68, 20);
+            { Fl_Button* o = new Fl_Button(566, 20, 68, 20);
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_print);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(555, 21, 29, 18);
+            { Fl_Box* o = new Fl_Box(567, 21, 29, 18);
               o->image( image_fileprint() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(580, 21, 41, 18, "Print");
+            { Fl_Box* o = new Fl_Box(592, 21, 41, 18, "Print");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "print");
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(622, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(622, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(634, 20, 68, 20);
+            { Fl_Button* o = new Fl_Button(634, 20, 68, 20);
               o->tooltip("Open the address book");
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_addressbook);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(623, 21, 23, 18);
+            { Fl_Box* o = new Fl_Box(635, 21, 23, 18);
               o->image( image_openbook() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(648, 21, 41, 18, "Addr");
+            { Fl_Box* o = new Fl_Box(660, 21, 41, 18, "Addr");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "addr");
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(690, 20, 68, 20);
-            { Fl_Button* o = new Fl_Button(690, 20, 68, 20);
+          { Fl_Group* o = new Fl_Group(702, 20, 68, 20);
+            { Fl_Button* o = new Fl_Button(702, 20, 68, 20);
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_configure);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(691, 21, 28, 18);
+            { Fl_Box* o = new Fl_Box(703, 21, 28, 18);
               o->image( image_configure() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(716, 21, 41, 18, "Config");
+            { Fl_Box* o = new Fl_Box(728, 21, 41, 18, "Config");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               xloc(o, "config");
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          { Fl_Group* o = new Fl_Group(758, 20, 77, 20);
-            { Fl_Button* o = new Fl_Button(758, 20, 77, 20);
+          { Fl_Group* o = new Fl_Group(770, 20, 65, 20);
+            { Fl_Button* o = new Fl_Button(770, 20, 65, 20);
               o->box(FL_THIN_UP_FRAME);
               o->down_box(FL_THIN_DOWN_FRAME);
               o->callback((Fl_Callback*)cb_stop);
             } // Fl_Button* o
-            { Fl_Box* o = new Fl_Box(759, 21, 28, 18);
+            { Fl_Box* o = new Fl_Box(771, 21, 28, 18);
               o->image( image_stop() );
               o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(784, 21, 50, 18, "Stop");
+            { Fl_Box* o = new Fl_Box(796, 21, 38, 18, "Stop");
               o->labelsize(10);
               o->align(Fl_Align(FL_ALIGN_RIGHT|FL_ALIGN_INSIDE));
               Fl_Group::current()->resizable(o);
@@ -4676,7 +4676,7 @@ Fl_Window* make_prefs_window() {
               } // Fl_Int_Input* in_prefs_expire_local
               o->end();
             } // Fl_Group* o
-            { Fl_Button* o = new Fl_Button(315, 280, 270, 20, "(To turn off any expiration option, set the time to 0 days)");
+            { Fl_Button* o = new Fl_Button(315, 280, 270, 20, "(0 days turns an expiry off)");
               o->box(FL_NO_BOX);
               o->labelfont(2);
               o->labelsize(11);
@@ -5601,14 +5601,13 @@ Fl_Window* make_prefs_window() {
         gr_prefs_certs->labelfont(1);
         gr_prefs_certs->labelsize(12);
         gr_prefs_certs->hide();
-        { Fl_Box* o = new Fl_Box(20, 40, 600, 50, "Certificate authorities trusted for POP3, IMAP and SMTP connections, in addit"
-"ion to the system\'s. Add the CA certificate (a PEM or DER file) of a local or"
-" private CA here. A server whose certificate does not check out against these "
-"or the system\'s CAs is always refused.");
+        { Fl_Box* o = new Fl_Box(20, 38, 600, 62, "Certificate authorities trusted for POP3, IMAP and SMTP, besides the system\'"
+"s. Add the CA certificate (a PEM or DER file) of a local or private CA here. A"
+" server whose certificate checks out against neither is refused.");
           o->labelsize(12);
           o->align(Fl_Align(197|FL_ALIGN_INSIDE));
         } // Fl_Box* o
-        { br_prefs_certs = new Fl_Browser(20, 95, 600, 230);
+        { br_prefs_certs = new Fl_Browser(20, 105, 600, 220);
           br_prefs_certs->type(2);
           br_prefs_certs->box(FL_DOWN_BOX);
           br_prefs_certs->labelsize(12);
@@ -5755,10 +5754,10 @@ Fl_Window* make_prefs_window() {
             bx_prefs_style_example->labelsize(12);
             bx_prefs_style_example->align(Fl_Align(192));
           } // Fl_Box* bx_prefs_style_example
-          { Fl_Group* o = new Fl_Group(320, 160, 160, 20);
+          { Fl_Group* o = new Fl_Group(340, 160, 140, 20);
             o->box(FL_BORDER_FRAME);
             o->color(FL_FOREGROUND_COLOR);
-            { Fl_Choice* o = ch_prefs_style_typeface = new Fl_Choice(322, 162, 158, 18, "Typeface");
+            { Fl_Choice* o = ch_prefs_style_typeface = new Fl_Choice(342, 162, 138, 18, "Typeface");
               ch_prefs_style_typeface->down_box(FL_BORDER_BOX);
               ch_prefs_style_typeface->labelsize(12);
               ch_prefs_style_typeface->textsize(12);
@@ -5968,10 +5967,10 @@ Fl_Window* make_prefs_window() {
           o->color((Fl_Color)51);
           o->labelsize(12);
           o->align(Fl_Align(FL_ALIGN_TOP_LEFT));
-          { Fl_Group* o = new Fl_Group(120, 407, 70, 20);
+          { Fl_Group* o = new Fl_Group(135, 407, 70, 20);
             o->box(FL_BORDER_FRAME);
             o->color(FL_FOREGROUND_COLOR);
-            { in_prefs_listlimit = new Fl_Int_Input(122, 409, 68, 18, "Show at most");
+            { in_prefs_listlimit = new Fl_Int_Input(137, 409, 68, 18, "Show at most");
               in_prefs_listlimit->tooltip("The newest messages of a folder shown in the list. 0 shows them all; a large "
 "folder then takes longer to open.");
               in_prefs_listlimit->type(2);
@@ -5981,7 +5980,7 @@ Fl_Window* make_prefs_window() {
             } // Fl_Int_Input* in_prefs_listlimit
             o->end();
           } // Fl_Group* o
-          { Fl_Box* o = new Fl_Box(195, 407, 300, 20, "messages per folder (0: all of them)");
+          { Fl_Box* o = new Fl_Box(210, 407, 300, 20, "messages per folder (0: all of them)");
             o->labelsize(12);
             o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
           } // Fl_Box* o
@@ -5992,10 +5991,10 @@ Fl_Window* make_prefs_window() {
           o->color((Fl_Color)51);
           o->labelsize(12);
           o->align(Fl_Align(FL_ALIGN_TOP_LEFT));
-          { Fl_Group* o = new Fl_Group(120, 472, 70, 20);
+          { Fl_Group* o = new Fl_Group(135, 472, 70, 20);
             o->box(FL_BORDER_FRAME);
             o->color(FL_FOREGROUND_COLOR);
-            { in_prefs_wrap = new Fl_Int_Input(122, 474, 68, 18, "Wrap lines at");
+            { in_prefs_wrap = new Fl_Int_Input(137, 474, 68, 18, "Wrap lines at");
               in_prefs_wrap->tooltip("Line length of the text you write, in characters (60 to 100). Sent as format="
 "flowed, so programs that support it re-flow your paragraphs to their window.");
               in_prefs_wrap->type(2);
@@ -6005,7 +6004,7 @@ Fl_Window* make_prefs_window() {
             } // Fl_Int_Input* in_prefs_wrap
             o->end();
           } // Fl_Group* o
-          { Fl_Box* o = new Fl_Box(195, 472, 300, 20, "characters (60 to 100; 72 is usual)");
+          { Fl_Box* o = new Fl_Box(210, 472, 300, 20, "characters (60 to 100; 72 is usual)");
             o->labelsize(12);
             o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
           } // Fl_Box* o
@@ -7009,9 +7008,15 @@ Fl_Group *gr_wiz02=(Fl_Group *)0;
 
 Fl_Group *gr_wiz03=(Fl_Group *)0;
 
-Fl_Group *gr_wiz04=(Fl_Group *)0;
+Fl_Choice *ch_wiz_servertype=(Fl_Choice *)0;
 
-Fl_Group *gr_wiz05=(Fl_Group *)0;
+Fl_Menu_Item menu_ch_wiz_servertype[] = {
+ {"POP3", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {"IMAP4", 0,  0, 0, 0, (uchar)FL_NORMAL_LABEL, 0, 12, 0},
+ {0,0,0,0,0,0,0,0,0}
+};
+
+Fl_Group *gr_wiz04=(Fl_Group *)0;
 
 Fl_Button *bt_wiz_next=(Fl_Button *)0;
 
@@ -7049,8 +7054,7 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
-"later");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "Licensed under the GNU GPL, version 3 or later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -7092,8 +7096,7 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
-"later");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "Licensed under the GNU GPL, version 3 or later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -7104,17 +7107,40 @@ Fl_Window* make_wizard() {
           gr_wiz03->box(FL_THIN_DOWN_BOX);
           gr_wiz03->color(FL_LIGHT1);
           gr_wiz03->hide();
-          { Fl_Input* o = new Fl_Input(408, 30, 230, 20, "Autoconfig URL");
+          { ch_wiz_servertype = new Fl_Choice(413, 30, 120, 20, "Server type");
+            ch_wiz_servertype->down_box(FL_BORDER_BOX);
+            ch_wiz_servertype->labelfont(1);
+            ch_wiz_servertype->labelsize(12);
+            ch_wiz_servertype->textsize(12);
+            ch_wiz_servertype->callback((Fl_Callback*)cb_wiz_servertype);
+            ch_wiz_servertype->menu(menu_ch_wiz_servertype);
+          } // Fl_Choice* ch_wiz_servertype
+          { Fl_Input* o = new Fl_Input(413, 55, 230, 20, "Server address");
             o->labelfont(1);
             o->labelsize(12);
             o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("tmp/autoconfig"));
+            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/host"));
             o->when(FL_WHEN_CHANGED);
           } // Fl_Input* o
-          { Fl_Box* o = new Fl_Box(283, 70, 355, 125, "Autoconfig is a convenient way to distribute general settings department- or "
-"company-wide. If Hawthorn is widely used inside your company, you may want to "
-"ask your system administrator for this url. In other cases you can leave this "
-"empty.");
+          { Fl_Input* o = new Fl_Input(413, 80, 230, 20, "Username");
+            o->labelfont(1);
+            o->labelsize(12);
+            o->textsize(12);
+            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/user"));
+            o->when(FL_WHEN_CHANGED);
+          } // Fl_Input* o
+          { Fl_Input* o = new Fl_Input(413, 105, 230, 20, "Password");
+            o->type(5);
+            o->labelfont(1);
+            o->labelsize(12);
+            o->textsize(12);
+            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/pass"));
+            o->when(FL_WHEN_CHANGED);
+          } // Fl_Input* o
+          { Fl_Box* o = new Fl_Box(283, 135, 360, 150, "This creates the mailbox you receive mail in. POP3 downloads your mail; IMAP4"
+" keeps it on the server, with its folders. Hawthorn connects with TLS (port 99"
+"5 or 993); this can be changed later under Config. With no password, Hawthorn "
+"asks for it when it connects. Leave the server address empty to skip this.");
             o->labelsize(12);
             o->align(Fl_Align(133|FL_ALIGN_INSIDE));
           } // Fl_Box* o
@@ -7122,8 +7148,7 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
-"later");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "Licensed under the GNU GPL, version 3 or later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
@@ -7134,58 +7159,14 @@ Fl_Window* make_wizard() {
           gr_wiz04->box(FL_THIN_DOWN_BOX);
           gr_wiz04->color(FL_LIGHT1);
           gr_wiz04->hide();
-          { Fl_Input* o = new Fl_Input(413, 30, 230, 20, "POP3 Hostname");
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/host"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
-          { Fl_Input* o = new Fl_Input(413, 55, 100, 20, "Username");
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/user"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
-          { Fl_Input* o = new Fl_Input(413, 80, 100, 20, "Password");
-            o->type(5);
-            o->labelfont(1);
-            o->labelsize(12);
-            o->textsize(12);
-            o->callback((Fl_Callback*)cb_wiz_data, (void*)("postoffice/mailboxes/Personal/pass"));
-            o->when(FL_WHEN_CHANGED);
-          } // Fl_Input* o
-          { Fl_Box* o = new Fl_Box(283, 115, 360, 80, "This will create the POP3 mailbox. If you keep the password empty the program"
-" will prompt for it when it first contacts the host during a session. No POP3 "
-"box will be created if you leave these fields empty.");
+          { Fl_Box* o = new Fl_Box(283, 100, 360, 95, "These create a few useful settings for the new mailbox. With POP3, folders wi"
+"th filters can keep mail from mailing lists and bounced messages apart; IMAP4 "
+"uses the server\'s folders. Leave automatic checking off if you want to work o"
+"ffline.");
             o->labelsize(12);
             o->align(Fl_Align(133|FL_ALIGN_INSIDE));
           } // Fl_Box* o
-          { Fl_Group* o = new Fl_Group(282, 291, 363, 27);
-            { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
-              o->labelsize(10);
-            } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
-"later");
-              o->labelsize(10);
-            } // Fl_Box* o
-            o->end();
-          } // Fl_Group* o
-          gr_wiz04->end();
-        } // Fl_Group* gr_wiz04
-        { gr_wiz05 = new Fl_Group(273, 20, 380, 307);
-          gr_wiz05->box(FL_THIN_DOWN_BOX);
-          gr_wiz05->color(FL_LIGHT1);
-          gr_wiz05->hide();
-          { Fl_Box* o = new Fl_Box(283, 100, 360, 95, "These checkboxes will create a few convenient settings for the incoming mailb"
-"ox. Extra mailfolders and filters can be created to seperate incoming messages"
-" if they are related to mailinglists, or if they are bounces. Don\'t turn on a"
-"utomatic mailchecking if you want to be able to run Hawthorn in offline mode.");
-            o->labelsize(12);
-            o->align(Fl_Align(133|FL_ALIGN_INSIDE));
-          } // Fl_Box* o
-          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 30, 180, 20, "Seperate folder for lists");
+          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 30, 360, 20, "Separate folder for mailing lists (POP3)");
             o->box(FL_NO_BOX);
             o->down_box(FL_DIAMOND_DOWN_BOX);
             o->color(FL_BACKGROUND_COLOR);
@@ -7198,7 +7179,7 @@ Fl_Window* make_wizard() {
             o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             o->when(FL_WHEN_RELEASE);
           } // Fl_MacCheck_Button* o
-          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 50, 180, 20, "Seperate folder for bounces");
+          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 50, 360, 20, "Separate folder for bounces (POP3)");
             o->box(FL_NO_BOX);
             o->down_box(FL_DIAMOND_DOWN_BOX);
             o->color(FL_BACKGROUND_COLOR);
@@ -7211,7 +7192,7 @@ Fl_Window* make_wizard() {
             o->align(Fl_Align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE));
             o->when(FL_WHEN_RELEASE);
           } // Fl_MacCheck_Button* o
-          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 70, 180, 20, "Automatically check mail");
+          { Fl_MacCheck_Button* o = new Fl_MacCheck_Button(283, 70, 360, 20, "Automatically check mail");
             o->box(FL_NO_BOX);
             o->down_box(FL_DIAMOND_DOWN_BOX);
             o->color(FL_BACKGROUND_COLOR);
@@ -7228,14 +7209,13 @@ Fl_Window* make_wizard() {
             { Fl_Box* o = new Fl_Box(282, 291, 363, 15, "Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet");
               o->labelsize(10);
             } // Fl_Box* o
-            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "This program is available under the GNU General Public License, version 3 or "
-"later");
+            { Fl_Box* o = new Fl_Box(282, 303, 363, 15, "Licensed under the GNU GPL, version 3 or later");
               o->labelsize(10);
             } // Fl_Box* o
             o->end();
           } // Fl_Group* o
-          gr_wiz05->end();
-        } // Fl_Group* gr_wiz05
+          gr_wiz04->end();
+        } // Fl_Group* gr_wiz04
         o->end();
       } // Fl_Group* o
       o->end();
@@ -8614,9 +8594,8 @@ Fl_Window* make_aboot() {
           } // Fl_Button* o
           o->end();
         } // Fl_Group* o
-        { Fl_Box* o = new Fl_Box(35, 175, 170, 65, "This program is in part sponsored by Vuurwerk Internet in Haarlem, The Nether"
-"lands. All code and the resulting binaries are subject to the GNU GPL, version"
-" 3 or later.");
+        { Fl_Box* o = new Fl_Box(24, 174, 192, 70, "PostOffice was sponsored in part by Vuurwerk Internet, Haarlem, The Netherlan"
+"ds. Hawthorn is licensed under the GNU GPL, version 3 or later.");
           o->box(FL_BORDER_FRAME);
           o->color(FL_FOREGROUND_COLOR);
           o->labelsize(10);

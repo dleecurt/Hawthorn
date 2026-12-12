@@ -395,7 +395,8 @@ render the PNGs, the built-in window icon and the banner again.
 ## Using it
 
 On first start a wizard asks for your name and e-mail address and,
-optionally, a POP3 server. Settings live in
+optionally, the server you receive mail from (POP3 or IMAP4, its address,
+user name and password; TLS on the usual port, which Config can change). Settings live in
 `~/.hawthorn/resource.rc`. Remove or rename `~/.hawthorn` to start
 over.
 
@@ -1220,6 +1221,14 @@ See the git history for details. In summary:
     nothing are removed (folders are renamed as you type), and the grips
     and the Mailboxes headers no longer press in like buttons. Renaming
     a subfolder with a long name renamed the wrong entry.
+  - 1.0.0-rc9: setup wizard: it asks for the server type (POP3 or IMAP4)
+    as well as its address; the "autoconfig URL" page, which nothing
+    used, is gone; the licence line no longer runs past the panel; spelling
+    fixes. The About box text fits its frame. With wider fonts (such as
+    DejaVu Sans, which many Linux systems use for Helvetica) the toolbar's
+    Reply All label no longer runs into its icon, and the Certificates
+    tab's text, the Mailboxes tab's expiry note and the Style tab's labels
+    fit.
 
 ## Reporting bugs
 

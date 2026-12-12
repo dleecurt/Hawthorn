@@ -356,18 +356,18 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
             }
           }
           Fl_Group {} {open
-            xywh {282 20 68 20}
+            xywh {294 20 68 20}
           } {
             Fl_Button {} {
               callback cb_forward
-              xywh {282 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              xywh {294 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/forward.xpm} compress_image 1 xywh {283 21 29 18} align 20
+              image {icons/forward.xpm} compress_image 1 xywh {295 21 29 18} align 20
             }
             Fl_Box {} {
               label Fwd
-              xywh {308 21 41 18} labelsize 10 align 24
+              xywh {320 21 41 18} labelsize 10 align 24
               code0 {xloc(o, "fwd");}
             }
           }
@@ -388,130 +388,130 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
             }
           }
           Fl_Group {} {open
-            xywh {214 20 68 20}
+            xywh {214 20 80 20}
           } {
             Fl_Button {} {
               callback cb_reply_all
-              tooltip {Reply to the sender and everyone the message went to} xywh {214 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              tooltip {Reply to the sender and everyone the message went to} xywh {214 20 80 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
               image {icons/replyall.xpm} compress_image 1 xywh {215 21 29 18} align 20
             }
             Fl_Box {} {
               label {Reply All}
-              xywh {238 21 43 18} labelsize 10 align 24
+              xywh {244 21 49 18} labelsize 10 align 24
               code0 {xloc(o, "reply_all");}
             }
           }
           Fl_Group {} {open
-            xywh {418 20 68 20}
+            xywh {430 20 68 20}
           } {
             Fl_Button {} {
               callback cb_delete
-              xywh {418 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              xywh {430 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/delete.xpm} compress_image 1 xywh {419 21 23 18} align 20
+              image {icons/delete.xpm} compress_image 1 xywh {431 21 23 18} align 20
             }
             Fl_Box {} {
               label Delete
-              xywh {444 21 41 18} labelsize 10 align 24
+              xywh {456 21 41 18} labelsize 10 align 24
               code0 {xloc(o, "dlte");}
             }
           }
           Fl_Group {} {open
-            xywh {350 20 68 20}
+            xywh {362 20 68 20}
           } {
             Fl_Button {} {
               callback cb_redirect
-              tooltip {Send the message on unchanged to someone else} xywh {350 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              tooltip {Send the message on unchanged to someone else} xywh {362 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/move.xpm} compress_image 1 xywh {351 21 23 18} align 20
+              image {icons/move.xpm} compress_image 1 xywh {363 21 23 18} align 20
             }
             Fl_Box {} {
               label Redir
-              xywh {371 21 46 18} labelsize 10 align 24
+              xywh {383 21 46 18} labelsize 10 align 24
               code0 {xloc(o, "redir");}
             }
           }
           Fl_Group {} {open
-            xywh {486 20 68 20}
+            xywh {498 20 68 20}
           } {
             Fl_Button {} {
               callback cb_mark
-              tooltip {Flag or unflag the selected messages (Maildir)} xywh {486 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              tooltip {Flag or unflag the selected messages (Maildir)} xywh {498 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/stamp.xpm} compress_image 1 xywh {487 21 29 18} align 20
+              image {icons/stamp.xpm} compress_image 1 xywh {499 21 29 18} align 20
             }
             Fl_Box {} {
               label Mark
-              xywh {512 21 41 18} labelsize 10 align 24
+              xywh {524 21 41 18} labelsize 10 align 24
               code0 {xloc(o, "mark");}
             }
           }
           Fl_Group {} {open
-            xywh {554 20 68 20}
+            xywh {566 20 68 20}
           } {
             Fl_Button {} {
               callback cb_print
-              xywh {554 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              xywh {566 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/fileprint.xpm} compress_image 1 xywh {555 21 29 18} align 20
+              image {icons/fileprint.xpm} compress_image 1 xywh {567 21 29 18} align 20
             }
             Fl_Box {} {
               label Print
-              xywh {580 21 41 18} labelsize 10 align 24
+              xywh {592 21 41 18} labelsize 10 align 24
               code0 {xloc(o, "print");}
             }
           }
           Fl_Group {} {open
-            xywh {622 20 68 20}
+            xywh {634 20 68 20}
           } {
             Fl_Button {} {
               callback cb_addressbook
-              tooltip {Open the address book} xywh {622 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              tooltip {Open the address book} xywh {634 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/openbook.xpm} compress_image 1 xywh {623 21 23 18} align 20
+              image {icons/openbook.xpm} compress_image 1 xywh {635 21 23 18} align 20
             }
             Fl_Box {} {
               label Addr
-              xywh {648 21 41 18} labelsize 10 align 24
+              xywh {660 21 41 18} labelsize 10 align 24
               code0 {xloc(o, "addr");}
             }
           }
           Fl_Group {} {open
-            xywh {690 20 68 20}
+            xywh {702 20 68 20}
           } {
             Fl_Button {} {
               callback cb_configure
-              xywh {690 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              xywh {702 20 68 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/configure.xpm} compress_image 1 xywh {691 21 28 18} align 20
+              image {icons/configure.xpm} compress_image 1 xywh {703 21 28 18} align 20
             }
             Fl_Box {} {
               label Config
-              xywh {716 21 41 18} labelsize 10 align 24
+              xywh {728 21 41 18} labelsize 10 align 24
               code0 {xloc(o, "config");}
             }
           }
           Fl_Group {} {open
-            xywh {758 20 77 20}
+            xywh {770 20 65 20}
           } {
             Fl_Button {} {
               callback cb_stop
-              xywh {758 20 77 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
+              xywh {770 20 65 20} box THIN_UP_FRAME down_box THIN_DOWN_FRAME
             }
             Fl_Box {} {
-              image {icons/stop.xpm} compress_image 1 xywh {759 21 28 18} align 20
+              image {icons/stop.xpm} compress_image 1 xywh {771 21 28 18} align 20
             }
             Fl_Box {} {
               label Stop
-              xywh {784 21 50 18} labelsize 10 align 24 resizable
+              xywh {796 21 38 18} labelsize 10 align 24 resizable
             }
           }
           Fl_Button bt_menu_shrink {
@@ -1585,7 +1585,7 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
               }
             }
             Fl_Button {} {
-              label {(To turn off any expiration option, set the time to 0 days)}
+              label {(0 days turns an expiry off)}
               xywh {315 280 270 20} box NO_BOX labelfont 2 labelsize 11 align 20
               code0 {xloc(o, "expiration_helpmsg");}
             }
@@ -2360,12 +2360,12 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
         xywh {5 25 635 490} color 51 labelfont 1 labelsize 12 hide
       } {
         Fl_Box {} {
-          label {Certificate authorities trusted for POP3, IMAP and SMTP connections, in addition to the system's. Add the CA certificate (a PEM or DER file) of a local or private CA here. A server whose certificate does not check out against these or the system's CAs is always refused.}
-          xywh {20 40 600 50} labelsize 12 align 213
+          label {Certificate authorities trusted for POP3, IMAP and SMTP, besides the system's. Add the CA certificate (a PEM or DER file) of a local or private CA here. A server whose certificate checks out against neither is refused.}
+          xywh {20 38 600 62} labelsize 12 align 213
         }
         Fl_Browser br_prefs_certs {
           callback cb_prefs_certs_select
-          xywh {20 95 600 230} type Hold box DOWN_BOX labelsize 12 textsize 12
+          xywh {20 105 600 220} type Hold box DOWN_BOX labelsize 12 textsize 12
         }
         Fl_Box bx_prefs_certinfo {
           xywh {20 335 600 95} box THIN_DOWN_BOX labelsize 12 align 213
@@ -2478,12 +2478,12 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
             xywh {255 90 350 60} box DOWN_BOX color 53 labelfont 4 labelsize 12 align 192
           }
           Fl_Group {} {open
-            xywh {320 160 160 20} box BORDER_FRAME color 0
+            xywh {340 160 140 20} box BORDER_FRAME color 0
           } {
             Fl_Choice ch_prefs_style_typeface {
               label Typeface
               callback cb_prefs_style_typeface open
-              xywh {322 162 158 18} down_box BORDER_BOX labelsize 12 textsize 12
+              xywh {342 162 138 18} down_box BORDER_BOX labelsize 12 textsize 12
               code0 {xloc(o, "typeface");}
             } {
               MenuItem {} {
@@ -2698,17 +2698,17 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
           xywh {20 395 600 45} box ENGRAVED_BOX color 51 labelsize 12 align 5
         } {
           Fl_Group {} {open
-            xywh {120 407 70 20} box BORDER_FRAME color 0
+            xywh {135 407 70 20} box BORDER_FRAME color 0
           } {
             Fl_Input in_prefs_listlimit {
               label {Show at most}
               callback cb_prefs_listlimit
-              tooltip {The newest messages of a folder shown in the list. 0 shows them all; a large folder then takes longer to open.} xywh {122 409 68 18} type Int labelsize 12 textsize 12
+              tooltip {The newest messages of a folder shown in the list. 0 shows them all; a large folder then takes longer to open.} xywh {137 409 68 18} type Int labelsize 12 textsize 12
             }
           }
           Fl_Box {} {
             label {messages per folder (0: all of them)}
-            xywh {195 407 300 20} labelsize 12 align 20
+            xywh {210 407 300 20} labelsize 12 align 20
           }
         }
         Fl_Group {} {
@@ -2716,17 +2716,17 @@ Var *CLOCALE = PREFERENCES.Get_collection ("locale")->Get_collection (LANGUAGE)-
           xywh {20 460 600 45} box ENGRAVED_BOX color 51 labelsize 12 align 5
         } {
           Fl_Group {} {open
-            xywh {120 472 70 20} box BORDER_FRAME color 0
+            xywh {135 472 70 20} box BORDER_FRAME color 0
           } {
             Fl_Input in_prefs_wrap {
               label {Wrap lines at}
               callback cb_prefs_wrap
-              tooltip {Line length of the text you write, in characters (60 to 100). Sent as format=flowed, so programs that support it re-flow your paragraphs to their window.} xywh {122 474 68 18} type Int labelsize 12 textsize 12
+              tooltip {Line length of the text you write, in characters (60 to 100). Sent as format=flowed, so programs that support it re-flow your paragraphs to their window.} xywh {137 474 68 18} type Int labelsize 12 textsize 12
             }
           }
           Fl_Box {} {
             label {characters (60 to 100; 72 is usual)}
-            xywh {195 472 300 20} labelsize 12 align 20
+            xywh {210 472 300 20} labelsize 12 align 20
           }
         }
       }
@@ -2823,7 +2823,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License, version 3 or later}
+              label {Licensed under the GNU GPL, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -2861,7 +2861,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License, version 3 or later}
+              label {Licensed under the GNU GPL, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -2869,15 +2869,41 @@ Function {make_wizard()} {} {
         Fl_Group gr_wiz03 {open
           xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
         } {
+          Fl_Choice ch_wiz_servertype {
+            label {Server type}
+            callback cb_wiz_servertype open
+            xywh {413 30 120 20} down_box BORDER_BOX labelfont 1 labelsize 12 textsize 12
+          } {
+            MenuItem {} {
+              label POP3
+              xywh {0 0 100 20} labelsize 12
+            }
+            MenuItem mi_wiz_imap4 {
+              label IMAP4
+              xywh {0 0 100 20} labelsize 12
+            }
+          }
           Fl_Input {} {
-            label {Autoconfig URL}
-            user_data {"tmp/autoconfig"}
+            label {Server address}
+            user_data {"postoffice/mailboxes/Personal/host"}
             callback cb_wiz_data
-            xywh {408 30 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+            xywh {413 55 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+          }
+          Fl_Input {} {
+            label Username
+            user_data {"postoffice/mailboxes/Personal/user"}
+            callback cb_wiz_data
+            xywh {413 80 230 20} labelfont 1 labelsize 12 when 1 textsize 12
+          }
+          Fl_Input {} {
+            label Password
+            user_data {"postoffice/mailboxes/Personal/pass"}
+            callback cb_wiz_data
+            xywh {413 105 230 20} type Secret labelfont 1 labelsize 12 when 1 textsize 12
           }
           Fl_Box {} {
-            label {Autoconfig is a convenient way to distribute general settings department- or company-wide. If Hawthorn is widely used inside your company, you may want to ask your system administrator for this url. In other cases you can leave this empty.}
-            xywh {283 70 355 125} labelsize 12 align 149
+            label {This creates the mailbox you receive mail in. POP3 downloads your mail; IMAP4 keeps it on the server, with its folders. Hawthorn connects with TLS (port 995 or 993); this can be changed later under Config. With no password, Hawthorn asks for it when it connects. Leave the server address empty to skip this.}
+            xywh {283 135 360 150} labelsize 12 align 149
           }
           Fl_Group {} {open
             xywh {282 291 363 27}
@@ -2887,7 +2913,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License, version 3 or later}
+              label {Licensed under the GNU GPL, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -2895,61 +2921,23 @@ Function {make_wizard()} {} {
         Fl_Group gr_wiz04 {open
           xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
         } {
-          Fl_Input {} {
-            label {POP3 Hostname}
-            user_data {"postoffice/mailboxes/Personal/host"}
-            callback cb_wiz_data
-            xywh {413 30 230 20} labelfont 1 labelsize 12 when 1 textsize 12
-          }
-          Fl_Input {} {
-            label Username
-            user_data {"postoffice/mailboxes/Personal/user"}
-            callback cb_wiz_data
-            xywh {413 55 100 20} labelfont 1 labelsize 12 when 1 textsize 12
-          }
-          Fl_Input {} {
-            label Password
-            user_data {"postoffice/mailboxes/Personal/pass"}
-            callback cb_wiz_data
-            xywh {413 80 100 20} type Secret labelfont 1 labelsize 12 when 1 textsize 12
-          }
           Fl_Box {} {
-            label {This will create the POP3 mailbox. If you keep the password empty the program will prompt for it when it first contacts the host during a session. No POP3 box will be created if you leave these fields empty.}
-            xywh {283 115 360 80} labelsize 12 align 149
-          }
-          Fl_Group {} {open
-            xywh {282 291 363 27}
-          } {
-            Fl_Box {} {
-              label {Copyright (C) 1999 Mad Science Labs / Vuurwerk Internet}
-              xywh {282 291 363 15} labelsize 10
-            }
-            Fl_Box {} {
-              label {This program is available under the GNU General Public License, version 3 or later}
-              xywh {282 303 363 15} labelsize 10
-            }
-          }
-        }
-        Fl_Group gr_wiz05 {open
-          xywh {273 20 380 307} box THIN_DOWN_BOX color 50 hide
-        } {
-          Fl_Box {} {
-            label {These checkboxes will create a few convenient settings for the incoming mailbox. Extra mailfolders and filters can be created to seperate incoming messages if they are related to mailinglists, or if they are bounces. Don't turn on automatic mailchecking if you want to be able to run Hawthorn in offline mode.}
+            label {These create a few useful settings for the new mailbox. With POP3, folders with filters can keep mail from mailing lists and bounced messages apart; IMAP4 uses the server's folders. Leave automatic checking off if you want to work offline.}
             xywh {283 100 360 95} labelsize 12 align 149
           }
           Fl_Check_Button {} {
-            label {Seperate folder for lists}
+            label {Separate folder for mailing lists (POP3)}
             user_data {"tmp/listfolder"}
             callback cb_wiz_check
-            xywh {283 30 180 20} down_box DIAMOND_DOWN_BOX selection_color 7 labelsize 12
+            xywh {283 30 360 20} down_box DIAMOND_DOWN_BOX selection_color 7 labelsize 12
             code0 {\#include "maccheck.h"}
             class Fl_MacCheck_Button
           }
           Fl_Check_Button {} {
-            label {Seperate folder for bounces}
+            label {Separate folder for bounces (POP3)}
             user_data {"tmp/bouncefolder"}
             callback cb_wiz_check
-            xywh {283 50 180 20} down_box DIAMOND_DOWN_BOX selection_color 7 labelsize 12
+            xywh {283 50 360 20} down_box DIAMOND_DOWN_BOX selection_color 7 labelsize 12
             code0 {\#include "maccheck.h"}
             class Fl_MacCheck_Button
           }
@@ -2957,7 +2945,7 @@ Function {make_wizard()} {} {
             label {Automatically check mail}
             user_data {"tmp/autocheck"}
             callback cb_wiz_check
-            xywh {283 70 180 20} down_box DIAMOND_DOWN_BOX selection_color 7 labelsize 12
+            xywh {283 70 360 20} down_box DIAMOND_DOWN_BOX selection_color 7 labelsize 12
             code0 {\#include "maccheck.h"}
             class Fl_MacCheck_Button
           }
@@ -2969,7 +2957,7 @@ Function {make_wizard()} {} {
               xywh {282 291 363 15} labelsize 10
             }
             Fl_Box {} {
-              label {This program is available under the GNU General Public License, version 3 or later}
+              label {Licensed under the GNU GPL, version 3 or later}
               xywh {282 303 363 15} labelsize 10
             }
           }
@@ -3065,8 +3053,8 @@ Function {make_aboot()} {} {
           }
         }
         Fl_Box {} {
-          label {This program is in part sponsored by Vuurwerk Internet in Haarlem, The Netherlands. All code and the resulting binaries are subject to the GNU GPL, version 3 or later.}
-          xywh {35 175 170 65} box BORDER_FRAME color 0 labelsize 10 align 145
+          label {PostOffice was sponsored in part by Vuurwerk Internet, Haarlem, The Netherlands. Hawthorn is licensed under the GNU GPL, version 3 or later.}
+          xywh {24 174 192 70} box BORDER_FRAME color 0 labelsize 10 align 145
         }
       }
     }
